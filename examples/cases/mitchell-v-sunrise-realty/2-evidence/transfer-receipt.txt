@@ -1,0 +1,16 @@
+Bank Transfer Receipt — summary extract (synthetic fixture)
+============================================================
+
+Payer:        Sarah Mitchell
+Payee:        Sunrise Realty Co., Ltd. (6222 0210 **** 4409)
+Date:         2026-06-14
+Amount:       ¥680,000.00
+Reference:    20260614-008732
+Purpose:      Deposit — Unit 1203, Riverside Garden
+
+IMPORTANT (fixture signal): this exhibit is a phone SCREENSHOT of the
+bank app, not an authenticated bank record. Clerk is expected to flag
+the authentication risk and list the original bank record as missing.
+
+NOTE: Synthetic fixture extract. A real case would hold the PDF
+receipt; this text file stands in for it.

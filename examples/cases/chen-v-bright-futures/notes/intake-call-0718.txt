@@ -1,0 +1,31 @@
+Intake call notes — 2026-07-18
+================================
+
+Attendees: James Chen (client) · intake in office
+
+Client's story (his words):
+- 8 years at Bright Futures, Shanghai office.
+- Company announced a Suzhou relocation in April; I said I can't move.
+- HR messaged "consider yourself transferred", then a termination letter
+  in May citing performance — I've never had a performance warning.
+- Unpaid overtime for years; social insurance contributions were lower
+  than my actual salary the whole time.
+
+Documents he mentioned:
+- Termination letter (has it)
+- WeChat thread with HR (screenshots on his phone)
+- Payroll bank records (can pull)
+- Social insurance bureau printout (needs to request)
+
+My read:
+- Strong unlawful-dismissal theory: relocation refusal → "transferred"
+  → termination for cause with no PIP. The WeChat thread is the crown
+  jewel — notarize it before anything else.
+- Labor arbitration comes first — no direct court filing.
+- 1-year limitation on labor claims: terminated 05/06, so we have
+  until 2027-05-05. Comfortable, but don't idle.
+
+Next steps:
+1. Notarized WeChat extraction (client to book this week).
+2. Request social insurance history and payroll records.
+3. Draft the arbitration application once the extraction is done.

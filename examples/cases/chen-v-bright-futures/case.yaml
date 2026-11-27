@@ -1,0 +1,19 @@
+# Machine-managed by Law Work — do not edit by hand.
+# Free-form notes belong in ai/profile.ai; this file only holds structured facts.
+schema: 1
+name: Chen v. Bright Futures Ltd.
+type: Labor
+stage: retained
+amount: 1150000
+court: Pudong New Area Court
+contact:
+  phone: "(021) 5550-0193"
+  email: "james.chen@example.com"
+parties:
+  - name: James Chen
+    kind: Individual
+    role: client
+  - name: Bright Futures Ltd.
+    kind: Company
+    role: opposing
+created: 2026-07-18

@@ -1,0 +1,16 @@
+Termination Letter — summary extract (synthetic fixture)
+==========================================================
+
+From:      Bright Futures Ltd., Human Resources
+To:        James Chen
+Date:      2026-05-06
+Effective: 2026-05-06
+
+Stated grounds: performance not meeting role requirements
+Severance offered: 0 (termination for cause claimed)
+Last day: 2026-05-06 (immediate)
+
+NOTE: The stated performance grounds conflict with 8 years of service
+and no prior PIP on record — the core of the unlawful-termination
+theory. Synthetic fixture extract; a real case would hold the letter
+PDF.

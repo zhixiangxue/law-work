@@ -1,0 +1,17 @@
+Demand Letter — sent 2026-07-14 (synthetic fixture)
+====================================================
+
+To:       Sunrise Realty Co., Ltd.
+From:     Legal representative of Sarah Mitchell
+Subject:  Demand for return of deposit — Unit 1203, Riverside Garden
+
+Body (summary):
+- Contract dated 2025-11-12, delivery due 2026-03-31 — missed.
+- Deposit ¥680,000 paid 2026-06-14 — confirmed by bank transfer.
+- Demand: return the deposit in full within 10 days of receipt,
+  failing which suit will be filed without further notice.
+
+Status: delivered 07/15 (signed-for). No response as of 07/28.
+
+NOTE: Synthetic fixture. A real case would hold the letter and the
+delivery receipt; this text file stands in for them.

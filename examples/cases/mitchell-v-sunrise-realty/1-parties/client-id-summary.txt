@@ -1,0 +1,13 @@
+Client identification — summary record (synthetic fixture)
+===========================================================
+
+Name:         Sarah Mitchell
+Kind:         Individual
+ID type:      Resident ID card
+ID number:    1101**********4821 (masked)
+Issued:       2019-05
+Address:      Chaoyang District, Beijing
+Contact:      (010) 5550-0182 · sarah.mitchell@example.com
+
+NOTE: Synthetic fixture data. A real case would hold a scan of the
+ID card (PDF/JPG); this text file stands in for the scan.

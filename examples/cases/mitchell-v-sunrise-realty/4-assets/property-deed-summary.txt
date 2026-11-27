@@ -1,0 +1,14 @@
+Property Deed — summary extract (synthetic fixture)
+=====================================================
+
+Property:     Riverside Garden development, Haidian District
+Holder:       Sunrise Realty Co., Ltd.
+Usage right:  Commercial-residential development land
+Term:         2019-08 to 2069-08
+
+Enforcement angle: the development itself is the opposing party's main
+asset — a preservation order (property freeze) may be warranted if
+settlement fails.
+
+NOTE: Synthetic fixture extract. A real case would hold the deed
+record; this text file stands in for it.

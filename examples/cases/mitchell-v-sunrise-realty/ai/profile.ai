@@ -1,0 +1,46 @@
+# Mitchell v. Sunrise Realty - clerk
+
+> Maintained by clerk - as of 2026-07-28
+> Verifiable facts with sources. Judgement and strategy live in PROFILE.md.
+
+## Case
+- Type: Contract dispute (case.yaml)
+- Stage: Filed — awaiting defendant's answer, due 08/12 (3-legal-docs/complaint-draft.txt)
+- Court: Haidian District Court (case.yaml)
+- Claim: ¥680,000 — return of deposit + damages (case.yaml)
+
+## Parties
+- Client: Sarah Mitchell, Individual (case.yaml; 1-parties/client-id-summary.txt)
+- Opposing: Sunrise Realty Co., Ltd., Company (case.yaml)
+
+## Facts & Evidence
+- Contract signed 2025-11-12, delivery deadline 03/31 (2-evidence/purchase-contract.txt)
+- ¥680,000 transferred 06/14 (2-evidence/transfer-receipt.txt — screenshot, authentication risk)
+- Demand letter sent 07/14, unanswered (5-correspondence/demand-letter.txt)
+
+## Procedure & Deadlines
+- Limitation: 3 years from 03/31 breach — runs to 2029-03
+- Complaint filed 07/20; defendant's answer due 08/12
+- Evidence deadline: per court notice, not yet served
+
+## Assets
+- Opposing: Riverside Garden development project (4-assets/property-deed-summary.txt)
+
+## Documents on file
+- case.yaml, PROFILE.md, README.md
+- 1-parties/client-id-summary.txt
+- 2-evidence/purchase-contract.txt, 2-evidence/transfer-receipt.txt
+- 3-legal-docs/complaint-draft.txt
+- 4-assets/property-deed-summary.txt
+- 5-correspondence/demand-letter.txt
+- notes/intake-call-0715.txt
+
+## Open items
+- Notarized copy of deposit receipt (NEEDED)
+- Original bank record for authentication (NEEDED)
+- Sunrise's registration record (REQUESTED 07/22)
+
+## Context
+- 07/15 — Intake call: client wants to move fast; screenshot receipt flagged
+- 07/20 — Complaint filed at Haidian District Court
+- 07/22 — Registration record requested from market authority

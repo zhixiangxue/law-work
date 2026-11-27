@@ -1,0 +1,19 @@
+# Machine-managed by Law Work — do not edit by hand.
+# Free-form notes belong in ai/profile.ai; this file only holds structured facts.
+schema: 1
+name: Mitchell v. Sunrise Realty
+type: Contract
+stage: filed
+amount: 680000
+court: Haidian District Court
+contact:
+  phone: "(010) 5550-0182"
+  email: "sarah.mitchell@example.com"
+parties:
+  - name: Sarah Mitchell
+    kind: Individual
+    role: client
+  - name: Sunrise Realty Co., Ltd.
+    kind: Company
+    role: opposing
+created: 2026-07-15

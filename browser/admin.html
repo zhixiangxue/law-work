@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Law Admin</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1e222b;
+    --border: #2a2f3a;
+    --text: #e6e8ec;
+    --muted: #8b93a1;
+    --accent: #4f9dff;
+    --ok: #7ec86b;
+    --err: #ff7676;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 13px/1.5 -apple-system, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+    display: flex; flex-direction: column; align-items: center; padding: 48px 16px;
+  }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 28px; }
+  .wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 28px; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sec-head h2 { font-size: 14px; font-weight: 600; margin: 0; }
+  .sec-head .count { color: var(--muted); font-size: 12px; }
+  .grow { flex: 1; }
+  button {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 12px; padding: 4px 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 11px; font-weight: 600; color: var(--muted);
+    letter-spacing: .5px; text-transform: uppercase;
+    padding: 6px 10px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+  .muted { color: var(--muted); }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px;
+    border-radius: 9px; border: 1px solid var(--border);
+  }
+  .pill.pro { color: var(--ok); border-color: var(--ok); }
+  .pill.free { color: var(--muted); }
+  /* Used redemption code: strikethrough on the code itself, no status flag */
+  .mono.used { text-decoration: line-through; color: var(--muted); }
+  select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 12px; padding: 3px 6px;
+  }
+  input[type="number"] {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 12px; padding: 3px 6px; width: 64px;
+  }
+  .mint-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  /* Release publish form: labeled rows, asset grid below */
+  .rel-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .rel-row { display: flex; align-items: center; gap: 8px; }
+  .rel-row label { width: 90px; color: var(--muted); font-size: 12px; flex: none; }
+  /* Every control spans the full row so the form reads as one even column */
+  .rel-form input[type="text"], .rel-form textarea, .rel-row select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 12px; padding: 4px 8px; font-family: inherit;
+    flex: 1; min-width: 0;
+  }
+  .rel-form input[type="text"], .rel-row select { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .rel-form textarea { resize: vertical; min-height: 40px; }
+  .empty { color: var(--muted); font-size: 12px; padding: 14px 4px; }
+  /* Result banner — one line under the header, green on success, red on error */
+  .banner { font-size: 12px; min-height: 18px; margin-bottom: 8px; }
+  .banner.ok { color: var(--ok); }
+  .banner.err { color: var(--err); }
+  .copy {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 11px; padding: 2px 6px;
+  }
+  .copy:hover { color: var(--accent); }
+  /* Inline plan-switch affordance: quiet text button next to the plan pill */
+  .switch {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 11px; padding: 2px 6px; margin-left: 6px;
+  }
+  .switch:hover { color: var(--accent); }
+  /* Plan pill doubles as the edit trigger; hover hints it is clickable */
+  .pill.editable { cursor: pointer; }
+  .pill.editable:hover { border-color: var(--accent); color: var(--accent); }
+  footer { margin-top: 32px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+  <h1>Law Admin</h1>
+  <div class="sub">users · plans · redemption codes · app releases — proxied through this viewer, ADMIN_TOKEN never leaves it</div>
+
+  <div class="wrap">
+    <section>
+      <div class="sec-head">
+        <h2>Users</h2><span class="count" id="user-count"></span>
+        <span class="grow"></span>
+        <button id="users-refresh">Refresh</button>
+      </div>
+      <div class="banner" id="users-banner"></div>
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Email</th><th>Name</th><th>Region</th><th>Plan</th><th>Until</th><th>Created</th>
+        </tr></thead>
+        <tbody id="users-body"></tbody>
+      </table>
+      <div class="empty" id="users-empty" style="display:none">No users yet.</div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>Redemption codes</h2><span class="count" id="code-count"></span>
+        <span class="grow"></span>
+        <button id="codes-refresh">Refresh</button>
+      </div>
+      <div class="banner" id="codes-banner"></div>
+      <div class="mint-row">
+        <span class="muted">Mint</span>
+        <input type="number" id="mint-count" min="1" max="100" value="1" />
+        <select id="mint-plan"><!-- options rendered from PLANS --></select>
+        <select id="mint-days"><!-- options rendered from DURATIONS --></select>
+        <button id="mint-btn">Generate</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Code</th><th>Plan</th><th>Duration</th><th>Used by</th><th>Created</th>
+        </tr></thead>
+        <tbody id="codes-body"></tbody>
+      </table>
+      <div class="empty" id="codes-empty" style="display:none">No codes minted yet.</div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>App releases</h2><span class="count" id="rel-count"></span>
+        <span class="grow"></span>
+        <button id="rel-refresh">Refresh</button>
+      </div>
+      <div class="banner" id="rel-banner"></div>
+      <!-- Publish form: one platform per publish. The server merges assets
+           into the version, so releasing Windows then macOS is just two
+           publishes of the same version. -->
+      <div class="rel-form">
+        <div class="rel-row">
+          <label>Version</label>
+          <input type="text" id="rel-version" placeholder="1.2.3" />
+        </div>
+        <div class="rel-row">
+          <label>Notes</label>
+          <textarea id="rel-notes" placeholder="What's new — shown in the app's update panel"></textarea>
+        </div>
+        <div class="rel-row">
+          <label>Platform</label>
+          <select id="rel-platform"><!-- options rendered from PLATFORMS --></select>
+        </div>
+        <div class="rel-row">
+          <label>URL</label>
+          <input type="text" id="rel-url" placeholder="https://…/Law-Work-x.y.z-Setup.exe" />
+        </div>
+        <div class="rel-row">
+          <label>sha256</label>
+          <input type="text" id="rel-sha" placeholder="optional" />
+        </div>
+        <div class="rel-row">
+          <label>Size</label>
+          <input type="text" id="rel-size" placeholder="bytes, optional" />
+        </div>
+        <div class="rel-row">
+          <label></label>
+          <button id="rel-publish">Publish release</button>
+          <span class="muted">Same version again merges — other platforms stay</span>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Version</th><th>Platforms</th><th>Notes</th><th>Published</th><th></th>
+        </tr></thead>
+        <tbody id="rel-body"></tbody>
+      </table>
+      <div class="empty" id="rel-empty" style="display:none">No releases published yet.</div>
+    </section>
+  </div>
+
+  <footer>Served by <span class="mono">browser/admin.py</span> on loopback — the auth service holds the source of truth.</footer>
+
+<script>
+/* Everything below talks to this viewer's own /api/* proxy only; the viewer
+   forwards to the auth service with ADMIN_TOKEN attached. Errors arrive as
+   { error } (viewer-side) or { detail } (auth-service-side). */
+
+function msgOf(data) {
+  if (!data) return "no response";
+  return data.error || data.detail || JSON.stringify(data);
+}
+
+function banner(el, text, ok) {
+  el.textContent = text || "";
+  el.className = "banner" + (text ? (ok ? " ok" : " err") : "");
+}
+
+function fmtTs(ts) {
+  if (!ts) return "—";
+  const d = new Date(ts * 1000);
+  return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+async function call(url, opts) {
+  const res = await fetch(url, opts);
+  let data = null;
+  try { data = await res.json(); } catch { /* non-JSON body */ }
+  if (!res.ok || (data && data.error)) {
+    throw new Error(msgOf(data) || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+/* Single source of truth for plan tiers on this page: drives both the user
+   plan editor and the mint dropdown. Adding a tier = add it here. */
+const PLANS = ["free", "pro"];
+
+/* Subscription durations an operator may mint (days). Must mirror the
+   server's CODE_DURATIONS — 36500 is the 100-year "long gift". */
+const DURATIONS = [30, 90, 365, 36500];
+
+function fmtDays(days) {
+  return days >= 36500 ? "100 years"
+       : days >= 365 ? `${days / 365} year${days > 365 ? "s" : ""}`
+       : `${days} days`;
+}
+
+/* ══════════════ users ══════════════ */
+
+const usersBody = document.getElementById("users-body");
+const usersBanner = document.getElementById("users-banner");
+
+async function loadUsers() {
+  try {
+    const data = await call("/api/users", { cache: "no-store" });
+    banner(usersBanner, "");
+    renderUsers(data.users || []);
+  } catch (e) {
+    banner(usersBanner, e.message, false);
+  }
+}
+
+function renderUsers(users) {
+  usersBody.textContent = "";
+  document.getElementById("users-empty").style.display = users.length ? "none" : "";
+  document.getElementById("user-count").textContent = users.length ? `${users.length} total` : "";
+  for (const u of users) {
+    const tr = document.createElement("tr");
+
+    /* Plan cell defaults to a read-only pill; clicking it swaps only that
+       element for an inline select + save/cancel, so nothing applies
+       implicitly and the rest of the row never moves. */
+    const planTd = document.createElement("td");
+    renderPlanPill(planTd, u);
+
+    tr.append(
+      cell(u.id, "mono muted"),
+      cell(u.email), cell(u.name || "—"), cell(u.region || "—"),
+      planTd, cell(fmtTs(u.period_end), "muted"), cell(fmtTs(u.created_at), "muted"),
+    );
+    usersBody.appendChild(tr);
+  }
+}
+
+function renderPlanPill(td, u) {
+  td.textContent = "";
+  const pill = document.createElement("span");
+  // free/pro have dedicated pill colors; any future tier falls back to the plain pill
+  const cls = u.plan === "free" || u.plan === "pro" ? u.plan : "";
+  pill.className = "pill editable" + (cls ? " " + cls : "");
+  pill.textContent = u.plan;
+  pill.title = `Change ${u.email}'s plan`;
+  pill.addEventListener("click", () => renderPlanEditor(td, u));
+  td.appendChild(pill);
+}
+
+function renderPlanEditor(td, u) {
+  td.textContent = "";
+  const sel = document.createElement("select");
+  for (const p of PLANS) {
+    const opt = document.createElement("option");
+    opt.value = p; opt.textContent = p;
+    if (p === u.plan) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  const save = document.createElement("button");
+  save.className = "switch"; save.textContent = "save";
+  const cancel = document.createElement("button");
+  cancel.className = "switch"; cancel.textContent = "cancel";
+  save.addEventListener("click", () => setPlan(u, sel.value, [sel, save, cancel]));
+  cancel.addEventListener("click", () => renderPlanPill(td, u));
+  td.append(sel, save, cancel);
+}
+
+async function setPlan(u, plan, controls) {
+  if (plan === u.plan) return loadUsers();   // nothing changed — just restore the pill
+  if (!confirm(`Change ${u.email} from ${u.plan} to ${plan}?`)) return;
+  for (const el of controls) el.disabled = true;
+  try {
+    await call(`/api/users/${encodeURIComponent(u.id)}/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan }),
+    });
+    banner(usersBanner, `${u.email} → ${plan} (the app picks it up within a minute)`, true);
+    loadUsers();   // re-render so the pill reflects the server's truth
+  } catch (e) {
+    banner(usersBanner, e.message, false);
+    for (const el of controls) el.disabled = false;
+  }
+}
+
+function cell(text, cls) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  if (cls) td.className = cls;
+  return td;
+}
+
+/* ══════════════ codes ══════════════ */
+
+const codesBody = document.getElementById("codes-body");
+const codesBanner = document.getElementById("codes-banner");
+
+async function loadCodes() {
+  try {
+    const data = await call("/api/codes", { cache: "no-store" });
+    banner(codesBanner, "");
+    renderCodes(data.codes || []);
+  } catch (e) {
+    banner(codesBanner, e.message, false);
+  }
+}
+
+function renderCodes(codes) {
+  codesBody.textContent = "";
+  document.getElementById("codes-empty").style.display = codes.length ? "none" : "";
+  document.getElementById("code-count").textContent = codes.length ? `${codes.length} total` : "";
+  for (const c of codes) {
+    const used = !!c.used_at;
+    const tr = document.createElement("tr");
+
+    const codeTd = document.createElement("td");
+    const codeSpan = document.createElement("span");
+    // Strikethrough reads as "used" on its own — no separate status column
+    codeSpan.className = "mono" + (used ? " used" : "");
+    codeSpan.textContent = c.code;
+    const cp = document.createElement("button");
+    cp.className = "copy"; cp.textContent = "copy";
+    cp.addEventListener("click", () => {
+      navigator.clipboard.writeText(c.code).then(
+        () => { cp.textContent = "copied"; setTimeout(() => cp.textContent = "copy", 1500); },
+        () => banner(codesBanner, "clipboard blocked — select the code manually", false),
+      );
+    });
+    codeTd.append(codeSpan, cp);
+
+    tr.append(
+      codeTd,
+      cellPill(c.plan),
+      cell(fmtDays(c.days || 30), "muted"),
+      cell(c.used_by_email || c.used_by || "—", "muted"),
+      cell(fmtTs(c.created_at), "muted"),
+    );
+    codesBody.appendChild(tr);
+  }
+}
+
+function cellPill(text) {
+  const td = document.createElement("td");
+  const p = document.createElement("span");
+  p.className = "pill " + (text === "pro" ? "pro" : "free");
+  p.textContent = text;
+  td.appendChild(p);
+  return td;
+}
+
+document.getElementById("mint-btn").addEventListener("click", async () => {
+  const btn = document.getElementById("mint-btn");
+  const count = Math.min(100, Math.max(1, Number(document.getElementById("mint-count").value) || 1));
+  const plan = document.getElementById("mint-plan").value;
+  const days = Number(document.getElementById("mint-days").value) || 30;
+  btn.disabled = true;
+  try {
+    const data = await call("/api/codes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan, count, days }),
+    });
+    const minted = data.codes || [];
+    banner(codesBanner, `minted ${minted.length} ${plan} code(s) · ${fmtDays(days)}`, true);
+    loadCodes();
+  } catch (e) {
+    banner(codesBanner, e.message, false);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* Mint dropdown options come from PLANS too, so a new tier needs no HTML edit */
+for (const p of PLANS) {
+  const opt = document.createElement("option");
+  opt.value = p; opt.textContent = p;
+  if (p === "pro") opt.selected = true;   // keep pro as the mint default
+  document.getElementById("mint-plan").appendChild(opt);
+}
+
+/* Duration dropdown: 30 days is the standard grant, the 100-year option is
+   the long-gift shape for partners and legacy users */
+for (const d of DURATIONS) {
+  const opt = document.createElement("option");
+  opt.value = d; opt.textContent = fmtDays(d);
+  if (d === 30) opt.selected = true;
+  document.getElementById("mint-days").appendChild(opt);
+}
+
+document.getElementById("users-refresh").addEventListener("click", loadUsers);
+document.getElementById("codes-refresh").addEventListener("click", loadCodes);
+
+/* ══════════════ releases ══════════════ */
+
+const PLATFORMS = ["windows-x64", "macos-arm64", "macos-x64"];
+const relBody = document.getElementById("rel-body");
+const relBanner = document.getElementById("rel-banner");
+
+async function loadReleases() {
+  try {
+    const data = await call("/api/releases", { cache: "no-store" });
+    banner(relBanner, "");
+    renderReleases(data.releases || []);
+  } catch (e) {
+    banner(relBanner, e.message, false);
+  }
+}
+
+function fmtSize(n) {
+  if (!n) return "—";
+  const mb = n / (1024 * 1024);
+  return mb >= 1 ? `${mb.toFixed(0)} MB` : `${Math.round(n / 1024)} KB`;
+}
+
+function renderReleases(releases) {
+  relBody.textContent = "";
+  document.getElementById("rel-empty").style.display = releases.length ? "none" : "";
+  document.getElementById("rel-count").textContent = releases.length ? `${releases.length} total` : "";
+  for (const r of releases) {
+    const tr = document.createElement("tr");
+
+    // Platforms cell: one pill per asset, hover shows url + checksum + size
+    const platTd = document.createElement("td");
+    for (const a of (r.assets || [])) {
+      const p = document.createElement("span");
+      p.className = "pill";
+      p.textContent = a.platform;
+      p.title = `${a.url}\nsha256: ${a.sha256 || "—"} · ${fmtSize(a.size)}`;
+      p.style.marginRight = "6px";
+      platTd.appendChild(p);
+    }
+
+    const del = document.createElement("button");
+    del.className = "switch"; del.textContent = "delete";
+    del.addEventListener("click", async () => {
+      if (!confirm(`Delete release ${r.version}? Desktops stop seeing it.`)) return;
+      del.disabled = true;
+      try {
+        await call(`/api/releases/${encodeURIComponent(r.id)}`, { method: "DELETE" });
+        banner(relBanner, `release ${r.version} deleted`, true);
+        loadReleases();
+      } catch (e) {
+        banner(relBanner, e.message, false);
+        del.disabled = false;
+      }
+    });
+    const actTd = document.createElement("td");
+    actTd.appendChild(del);
+
+    tr.append(
+      cell(r.version, "mono"),
+      platTd,
+      cell(r.notes || "—", "muted"),
+      cell(fmtTs(r.created_at), "muted"),
+      actTd,
+    );
+    relBody.appendChild(tr);
+  }
+}
+
+/* One platform per publish — the dropdown picks which asset row the form
+   below fills in; the server merges it into the version. */
+for (const p of PLATFORMS) {
+  const opt = document.createElement("option");
+  opt.value = p; opt.textContent = p;
+  document.getElementById("rel-platform").appendChild(opt);
+}
+
+document.getElementById("rel-publish").addEventListener("click", async () => {
+  const btn = document.getElementById("rel-publish");
+  const version = document.getElementById("rel-version").value.trim();
+  const notes = document.getElementById("rel-notes").value.trim();
+  const platform = document.getElementById("rel-platform").value;
+  const url = document.getElementById("rel-url").value.trim();
+  if (!version) return banner(relBanner, "version is required", false);
+  if (!url) return banner(relBanner, "asset URL is required", false);
+  const assets = [{
+    platform,
+    url,
+    sha256: document.getElementById("rel-sha").value.trim(),
+    size: Number(document.getElementById("rel-size").value) || 0,
+  }];
+  btn.disabled = true;
+  try {
+    await call("/api/releases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ version, notes, assets }),
+    });
+    banner(relBanner, `release ${version} (${platform}) published — desktops pick it up on their next check`, true);
+    // Keep version + notes so the next platform of the same release is one
+    // platform switch away; only the asset fields reset.
+    document.getElementById("rel-url").value = "";
+    document.getElementById("rel-sha").value = "";
+    document.getElementById("rel-size").value = "";
+    loadReleases();
+  } catch (e) {
+    banner(relBanner, e.message, false);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("rel-refresh").addEventListener("click", loadReleases);
+
+loadUsers();
+loadCodes();
+loadReleases();
+</script>
+</body>
+</html>

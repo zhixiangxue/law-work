@@ -1,0 +1,14 @@
+Purchase Agreement — summary extract (synthetic fixture)
+========================================================
+
+Parties:      Sarah Mitchell (buyer) / Sunrise Realty Co., Ltd. (seller)
+Subject:      Unit 1203, Riverside Garden, Haidian District
+Signed:       2025-11-12 (both parties)
+Price:        ¥6,800,000 total
+Deposit:      ¥680,000 (10%) — paid by bank transfer
+Delivery:     2026-03-31 (Article 5)
+Breach:       Seller to refund double deposit if delivery fails
+Arbitration:  None — disputes to the court at the place of performance
+
+NOTE: Synthetic fixture extract. A real case would hold the signed
+contract PDF; this text file stands in for it.

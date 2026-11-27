@@ -1,0 +1,20 @@
+WeChat Records — summary extract (synthetic fixture)
+=====================================================
+
+Thread:      James Chen ↔ HR Manager (Bright Futures)
+Period:      2026-04-20 to 2026-04-25
+
+04-20 09:12  HR: Company is relocating to Suzhou effective 07/01.
+             Your role moves with it.
+04-20 09:40  Chen: I can't relocate — family and housing are in Shanghai.
+04-22 15:03  HR: The company has decided. Consider yourself transferred.
+             Report to the Suzhou office on 07/01.
+04-25 10:21  Chen: I'm not agreeing to this.
+04-25 10:22  HR: Noted. (no further messages)
+
+IMPORTANT (fixture signal): these are phone SCREENSHOTS. Admissibility
+needs the original device or a notarized extraction before the
+arbitration filing.
+
+NOTE: Synthetic fixture extract; a real case would hold the notarized
+extraction report.

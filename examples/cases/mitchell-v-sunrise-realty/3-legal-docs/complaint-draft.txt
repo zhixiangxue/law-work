@@ -1,0 +1,21 @@
+Civil Complaint — draft summary (synthetic fixture)
+====================================================
+
+Court:        Haidian District Court
+Plaintiff:    Sarah Mitchell
+Defendant:    Sunrise Realty Co., Ltd.
+Filed:        2026-07-20
+Case no:      (2026) J0108 Min Chu 5421
+
+Claims:
+1. Return of deposit ¥680,000
+2. Breach damages: double-deposit clause per Article 5
+3. Court fees and costs borne by defendant
+
+Facts: contract signed 2025-11-12 · deposit paid 2026-06-14 ·
+delivery missed 2026-03-31 · demand letter unanswered.
+
+Next: defendant's answer due 08/12.
+
+NOTE: Synthetic fixture extract. A real case would hold the filed
+complaint PDF; this text file stands in for it.
