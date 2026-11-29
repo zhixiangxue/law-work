@@ -6,8 +6,8 @@ import { store, syncNow, modelLabel, openIndexing, isKbPlan } from "../store.js"
 function organizerLabel() {
   const o = store.organizer;
   if (!o.running && !o.done) return null;
-  if (o.running) return `ORGANIZER · sorting ${o.done}/${o.total} files…`;
-  if (o.done) return `ORGANIZER · done — ${o.total} files`;
+  if (o.running) return `整理器 · 正在整理 ${o.done}/${o.total} 个文件…`;
+  if (o.done) return `整理器 · 完成 — ${o.total} 个文件`;
   return null;
 }
 
@@ -17,9 +17,9 @@ function clerkLabel() {
   const c = store.clerk;
   if (c.state === "idle" || c.state === "scanning") return null;
   const client = c.client ? ` · ${c.client}` : "";
-  if (c.state === "processing") return `CLERK${client} · ${c.phase || "working"}…`;
-  if (c.state === "done") return `CLERK${client} · up to date`;
-  if (c.state === "error") return `CLERK${client} · failed`;
+  if (c.state === "processing") return `档案员${client} · ${c.phase || "处理中"}…`;
+  if (c.state === "done") return `档案员${client} · 已是最新`;
+  if (c.state === "error") return `档案员${client} · 失败`;
   return null;
 }
 
@@ -33,10 +33,10 @@ const kbOn = computed(() => isKbPlan());
 const knowledge = computed(() => {
   const k = store.knowledge;
   if (k.processing > 0)
-    return { cls: "busy", label: `PROCESSING ${k.processing}` };
+    return { cls: "busy", label: `索引中 ${k.processing}` };
   if (k.failed > 0)
-    return { cls: "failed", label: `${k.failed} FAILED` };
-  return { cls: "ok", label: `KNOWLEDGE · ${k.total}` };
+    return { cls: "failed", label: `${k.failed} 失败` };
+  return { cls: "ok", label: `知识库 · ${k.total}` };
 });
 </script>
 
@@ -55,26 +55,26 @@ const knowledge = computed(() => {
       <!-- Two honest states, no ambiguity: demo book (browser dev) vs a
            workspace that failed to load. The error outlives the toast. -->
       <span v-if="store.demo" class="demo-flag"
-            data-tip="Plain-browser dev mode — everything shown is demo data">◆ DEMO DATA</span>
+            data-tip="浏览器演示模式 — 所有内容均为演示数据">◆ 演示数据</span>
       <span v-else-if="!store.repo && store.bootError" class="demo-flag"
-            :data-tip="'Workspace load failed: ' + store.bootError"
-        >◆ WORKSPACE OFFLINE · {{ store.bootError }}</span>
+            :data-tip="'工作空间加载失败：' + store.bootError"
+        >◆ 工作空间离线 · {{ store.bootError }}</span>
       <span>{{ store.sbRight }}</span>
       <span id="sb-sync" :class="store.sync.cls" @click="syncNow()"
-            data-tip="Backed up automatically — click to sync now">{{ store.sync.label }}</span>
+            data-tip="自动备份 — 点击立即同步">{{ store.sync.label }}</span>
       <!-- Knowledge Base chip: the numbers are indexing numbers, so the
            click lands on the Indexing Status tab. Working pulses, problems
            show a count, and everything healthy is just a library size. -->
       <span v-if="kbOn" id="sb-knowledge" :class="knowledge.cls" @click="openIndexing()"
             :data-tip="knowledge.cls === 'failed'
-              ? 'Some documents need attention — click to open Indexing Status'
+              ? '部分文档需要处理 — 点击打开索引状态'
               : knowledge.cls === 'busy'
-              ? 'Documents are being indexed — click to open Indexing Status'
-              : 'The indexing pipeline — click to open Indexing Status'">
+              ? '文档正在索引中 — 点击打开索引状态'
+              : '索引流程 — 点击打开索引状态'">
         <span class="kb-dot"></span>{{ knowledge.label }}
       </span>
       <!-- Nothing in settings.yaml means nothing to talk to — say so here too -->
-      <span>{{ (modelLabel(store.currentModel) || "no model").toUpperCase() }}</span>
+      <span>{{ (modelLabel(store.currentModel) || "未配置模型").toUpperCase() }}</span>
     </span>
   </div>
 </template>

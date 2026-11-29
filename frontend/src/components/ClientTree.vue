@@ -20,12 +20,12 @@ function onRootClick() {
 
 <template>
   <div class="wrap">
-    <div class="back-row" @click="closeClient()">← All cases</div>
+    <div class="back-row" @click="closeClient()">← 全部案件</div>
     <div class="panel-header"><span>{{ store.treeTitle }}</span></div>
     <!-- One-time hint: the scaffolded folders are suggestions, not constraints.
          Dismissed per-case via localStorage; auto-hides once files arrive. -->
     <div v-if="showFolderHint()" class="hint-banner">
-      <span class="hint-text">These folders are <b>suggestions</b> — rename, delete, or reorganize freely. Drop files anywhere.</span>
+      <span class="hint-text">这些文件夹是<b>建议</b> — 可自由重命名、删除或重新组织。文件可拖放至任意位置。</span>
       <span class="hint-dismiss" @click="dismissFolderHint()">✕</span>
     </div>
     <!-- Empty tree space is a drop target too: files land in the root.

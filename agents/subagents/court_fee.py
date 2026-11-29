@@ -22,5 +22,8 @@ Return a concise summary with:
 - Fee-relevant facts assumed and which need verification
 - Who bears the fee and any reduction/splitting rules that apply
 
-Do not dump raw JSON output — show the arithmetic in readable lines."""
+Do not dump raw JSON output — show the arithmetic in readable lines.
+
+Respond in Simplified Chinese — this product serves Chinese law firms. Keep
+case names, file names, and proper nouns verbatim."""
     TIMEOUT_SECS = 120

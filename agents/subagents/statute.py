@@ -22,5 +22,8 @@ Return a concise summary with:
 - Validity notes (amendments, repealed items, conflicts between sources)
 - References found in the guide library (guides/), if any
 
-Do not dump raw JSON output — group by topic and explain the relevance."""
+Do not dump raw JSON output — group by topic and explain the relevance.
+
+Respond in Simplified Chinese — this product serves Chinese law firms. Keep
+statute names, case names, and proper nouns verbatim."""
     TIMEOUT_SECS = 120

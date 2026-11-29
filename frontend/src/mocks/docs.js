@@ -6,7 +6,7 @@ export const DOCS = {
   clientmeta: {
     label: "case.yaml", badge: "md", crumb: ["mitchell-v-sunrise", "case.yaml"],
     html: `<div class="md-doc">
-      <p class="dim" style="font:400 11px var(--mono)"># Machine-managed by Law Work — do not edit by hand.</p>
+      <p class="dim" style="font:400 11px var(--mono)"># 由 Law Work 自动管理 — 请勿手动编辑。</p>
       <h1>case.yaml</h1>
       <pre style="font:400 12px var(--mono); line-height:1.6">schema: 1
 name: Mitchell v. Sunrise Realty
@@ -22,128 +22,128 @@ parties:
     kind: Company
     role: opposing
 created: 2026-07-15</pre>
-      <div class="ai-note"><span class="who">SYSTEM</span> · Structured facts from the New Case form. Free-form notes live in <b>ai/profile.ai</b>.</div>
+      <div class="ai-note"><span class="who">系统</span> · 来自新建案件表单的结构化事实。自由文本笔记在 <b>ai/profile.ai</b>。</div>
     </div>`,
   },
   profile: {
     label: "profile.ai", badge: "ai", crumb: ["mitchell-v-sunrise", "ai", "profile.ai"],
     html: `<div class="md-doc">
       <h1>Mitchell v. Sunrise Realty</h1>
-      <p class="dim" style="font:400 11px var(--mono)">Generated 2026-07-28 14:32 · as of aa70555 · maintained by clerk</p>
-      <h2>Case</h2>
+      <p class="dim" style="font:400 11px var(--mono)">生成于 2026-07-28 14:32 · 版本 aa70555 · 由档案助手维护</p>
+      <h2>案件</h2>
       <div class="kv">
-        <div class="k">Type</div><div class="v">Contract dispute · Haidian District Court</div>
-        <div class="k">Claim</div><div class="v">¥680,000 · breach of purchase agreement</div>
-        <div class="k">Stage</div><div class="v">Filed — awaiting defendant's answer (due 08/12)</div>
+        <div class="k">类型</div><div class="v">合同纠纷 · 海淀区人民法院</div>
+        <div class="k">诉讼请求</div><div class="v">¥680,000 · 违反购房合同</div>
+        <div class="k">阶段</div><div class="v">已立案 — 等待被告答辩（截止 08/12）</div>
       </div>
-      <h2>Parties</h2>
+      <h2>当事人</h2>
       <div class="kv">
-        <div class="k">Client</div><div class="v">Sarah Mitchell · Individual</div>
-        <div class="k">Opposing</div><div class="v">Sunrise Realty Co., Ltd. · Company</div>
+        <div class="k">委托人</div><div class="v">Sarah Mitchell · 个人</div>
+        <div class="k">对方当事人</div><div class="v">Sunrise Realty Co., Ltd. · 公司</div>
       </div>
-      <h2>Documents on file</h2>
+      <h2>在案文件</h2>
       <pre style="font:400 11px var(--mono); line-height:1.6">2-evidence/   contract-2025-11.pdf, transfer-receipt-2026-06.pdf
 4-assets/     property-deed.pdf
 3-legal-docs/ complaint-draft.pdf</pre>
-      <h2>Open items</h2>
+      <h2>待办事项</h2>
       <div class="checklist">
-        <div class="check"><span class="box"></span> Notarized copy of the deposit receipt <span class="tag-req need">NEEDED</span></div>
-        <div class="check"><span class="box"></span> Witness statement — signed <span class="tag-req need">NEEDED</span></div>
-        <div class="check"><span class="box"></span> Sunrise's registration record <span class="tag-req wait">REQUESTED 07/22</span></div>
+        <div class="check"><span class="box"></span> 定金的公证副本 <span class="tag-req need">需补充</span></div>
+        <div class="check"><span class="box"></span> 证人证言 — 已签署 <span class="tag-req need">需补充</span></div>
+        <div class="check"><span class="box"></span> 旭日置业的工商登记记录 <span class="tag-req wait">已索取 07/22</span></div>
       </div>
-      <h2>Context</h2>
-      <p>07/15 — Client wants to move fast; limitation period for contract claims (3 years) runs to 2028-11, so no urgency there. Key risk: the deposit receipt is a screenshot — original bank record needed for authentication.</p>
+      <h2>背景</h2>
+      <p>07/15 — 委托人希望尽快推进；合同之诉的诉讼时效（3 年）至 2028-11 届满，因此并不急迫。关键风险：定金收据是截图 — 需要银行原始记录才能质证。</p>
     </div>`,
   },
   receipt: {
     label: "transfer-receipt-2026-06.pdf", badge: "pdf", crumb: ["mitchell-v-sunrise", "2-evidence", "transfer-receipt-2026-06.pdf"],
     html: `<div class="pdf-wrap">
-      <div class="pdf-chrome"><span>PDF · Page 1 / 1 · 100%</span><span>Extracted ✓ · transfer ¥680,000.00</span></div>
+      <div class="pdf-chrome"><span>PDF · 第 1 / 1 页 · 100%</span><span>已提取 ✓ · 转账 ¥680,000.00</span></div>
       <div class="pdf-page">
-        <div class="ph-head"><b>BANK TRANSFER RECEIPT</b><span>ELECTRONIC CERTIFICATE</span></div>
+        <div class="ph-head"><b>银行转账回单</b><span>电子凭证</span></div>
         <table>
-          <tr><th>PAYER</th><th>DATE</th><th>REFERENCE</th></tr>
+          <tr><th>付款人</th><th>日期</th><th>凭证号</th></tr>
           <tr><td>MITCHELL, SARAH</td><td>2026/06/14</td><td>20260614-008732</td></tr>
         </table>
         <table>
-          <tr><th>ITEM</th><th>ACCOUNT</th><th>AMOUNT</th></tr>
-          <tr><td>Payee</td><td>SUNRISE REALTY CO., LTD. · 6222 0210 **** 4409</td><td>—</td></tr>
-          <tr><td>Purpose</td><td>Deposit — Unit 1203, Riverside Garden</td><td>—</td></tr>
-          <tr class="sum"><td>TRANSFER AMOUNT</td><td></td><td>¥680,000.00</td></tr>
+          <tr><th>项目</th><th>账户</th><th>金额</th></tr>
+          <tr><td>收款人</td><td>SUNRISE REALTY CO., LTD. · 6222 0210 **** 4409</td><td>—</td></tr>
+          <tr><td>用途</td><td>定金 — 滨江花园 1203 室</td><td>—</td></tr>
+          <tr class="sum"><td>转账金额</td><td></td><td>¥680,000.00</td></tr>
         </table>
-        <div class="fine">This is a demo document generated for UI mock purposes only. Not a real bank receipt.</div>
+        <div class="fine">本文档仅为 UI 演示生成的模拟文件，并非真实银行回单。</div>
       </div>
     </div>`,
   },
   missing: {
     label: "missing-docs.ai", badge: "ai", crumb: ["mitchell-v-sunrise", "ai", "missing-docs.ai"],
     html: `<div class="md-doc">
-      <h1>Missing Documents <span class="stage docs">3 OPEN</span></h1>
-      <p class="dim" style="font:400 11px var(--mono)">Generated by AI · Jul 28, 10:42 AM · from folder contents vs. evidence checklist for a contract dispute</p>
-      <h2>Evidence — Deposit</h2>
+      <h1>缺失文档 <span class="stage docs">3 项待办</span></h1>
+      <p class="dim" style="font:400 11px var(--mono)">由 AI 生成 · 7 月 28 日 10:42 · 对比文件夹内容与合同纠纷证据清单</p>
+      <h2>证据 — 定金</h2>
       <div class="checklist">
-        <div class="check done"><span class="box">✓</span> Purchase agreement (signed, 2025-11)</div>
-        <div class="check"><span class="box"></span> Notarized copy of deposit receipt <span class="tag-req need">NEEDED</span></div>
-        <div class="check"><span class="box"></span> Original bank record for authentication <span class="tag-req need">NEEDED</span></div>
+        <div class="check done"><span class="box">✓</span> 购房合同（已签署，2025-11）</div>
+        <div class="check"><span class="box"></span> 定金的公证副本 <span class="tag-req need">需补充</span></div>
+        <div class="check"><span class="box"></span> 用于质证的银行原始记录 <span class="tag-req need">需补充</span></div>
       </div>
-      <h2>Parties &amp; Standing</h2>
+      <h2>当事人与主体资格</h2>
       <div class="checklist">
-        <div class="check done"><span class="box">✓</span> Client ID (Sarah Mitchell)</div>
-        <div class="check"><span class="box"></span> Sunrise's registration record <span class="tag-req wait">REQUESTED 07/22</span></div>
+        <div class="check done"><span class="box">✓</span> 委托人身份证件（Sarah Mitchell）</div>
+        <div class="check"><span class="box"></span> 旭日置业的工商登记记录 <span class="tag-req wait">已索取 07/22</span></div>
       </div>
-      <h2>Witnesses</h2>
+      <h2>证人</h2>
       <div class="checklist">
-        <div class="check done"><span class="box">✓</span> Contact list (2 witnesses)</div>
-        <div class="check"><span class="box"></span> Witness statement — signed <span class="tag-req need">NEEDED</span></div>
+        <div class="check done"><span class="box">✓</span> 联系方式清单（2 名证人）</div>
+        <div class="check"><span class="box"></span> 证人证言 — 已签署 <span class="tag-req need">需补充</span></div>
       </div>
-      <div class="ai-note"><span class="who">AI</span> · Draft email requesting the 3 missing items is ready → <b>ai/request-email-draft.ai</b></div>
+      <div class="ai-note"><span class="who">AI</span> · 索要 3 项缺失材料的邮件草稿已就绪 → <b>ai/request-email-draft.ai</b></div>
     </div>`,
   },
   review: {
     label: "evidence-review.ai", badge: "ai", crumb: ["mitchell-v-sunrise", "ai", "evidence-review.ai"],
     html: `<div class="md-doc">
-      <h1>Evidence Review <span class="stage active">DRAFT</span></h1>
-      <p class="dim" style="font:400 11px var(--mono)">Generated by AI · Jul 28, 10:47 AM · sources: 4 files in 2-evidence/ and 4-assets/</p>
-      <h2>Claim Elements</h2>
+      <h1>证据审查 <span class="stage active">草稿</span></h1>
+      <p class="dim" style="font:400 11px var(--mono)">由 AI 生成 · 7 月 28 日 10:47 · 来源：2-evidence/ 和 4-assets/ 中的 4 份文件</p>
+      <h2>诉请构成要件</h2>
       <table class="mtable">
-        <tr><th>Element</th><th>Evidence</th><th>Basis</th><th>Strength</th></tr>
-        <tr><td>Valid contract</td><td>contract-2025-11.pdf</td><td>Signed by both parties ✓</td><td>Strong</td></tr>
-        <tr><td>Payment made</td><td>transfer-receipt-2026-06.pdf</td><td>¥680,000 on 06/14 ✓ matches contract</td><td>Strong</td></tr>
-        <tr><td>Breach</td><td>demand-letter + reply</td><td>Delivery deadline 03/31 missed, no response</td><td>Good</td></tr>
+        <tr><th>要件</th><th>证据</th><th>依据</th><th>证明力</th></tr>
+        <tr><td>合同有效</td><td>contract-2025-11.pdf</td><td>双方已签署 ✓</td><td>强</td></tr>
+        <tr><td>已付款</td><td>transfer-receipt-2026-06.pdf</td><td>06/14 支付 ¥680,000 ✓ 与合同一致</td><td>强</td></tr>
+        <tr><td>违约</td><td>催告函 + 回复</td><td>交房期限 03/31 已过，无回应</td><td>良好</td></tr>
       </table>
-      <h2>Filing Readiness</h2>
+      <h2>立案准备</h2>
       <table class="mtable">
-        <tr><th>Item</th><th>Status</th><th>Check</th></tr>
-        <tr><td>Limitation period (3 yrs)</td><td>Runs to 2028-11</td><td><span class="ok">OK</span></td></tr>
-        <tr><td>Jurisdiction</td><td>Haidian District Court · contract place of performance</td><td><span class="ok">OK</span></td></tr>
-        <tr><td>Court fee estimate</td><td>¥10,600 on ¥680,000</td><td><span class="ok">OK — client notified</span></td></tr>
+        <tr><th>项目</th><th>状态</th><th>核查</th></tr>
+        <tr><td>诉讼时效（3 年）</td><td>至 2028-11 届满</td><td><span class="ok">OK</span></td></tr>
+        <tr><td>管辖</td><td>海淀区人民法院 · 合同履行地</td><td><span class="ok">OK</span></td></tr>
+        <tr><td>诉讼费估算</td><td>按 ¥680,000 计为 ¥10,600</td><td><span class="ok">OK — 已通知委托人</span></td></tr>
       </table>
-      <h2>Flags</h2>
+      <h2>风险提示</h2>
       <table class="mtable">
-        <tr><td><span class="bad">▲</span> Deposit receipt is a screenshot</td><td colspan="3">Original bank record needed — authentication risk at trial</td></tr>
-        <tr><td><span class="bad">▲</span> Witness statement unsigned</td><td colspan="3">Admissibility risk — request signature before hearing</td></tr>
+        <tr><td><span class="bad">▲</span> 定金收据为截图</td><td colspan="3">需要银行原始记录 — 庭审质证存在风险</td></tr>
+        <tr><td><span class="bad">▲</span> 证人证言未签署</td><td colspan="3">可采性风险 — 开庭前请补充签名</td></tr>
       </table>
-      <div class="ai-note"><span class="who">AI</span> · Cross-checked against <b>guides/court-rules/limitation-periods.pdf</b>: 3-year limitation confirmed for contract claims.</div>
+      <div class="ai-note"><span class="who">AI</span> · 已与 <b>guides/court-rules/limitation-periods.pdf</b> 交叉核对：确认合同之诉的诉讼时效为 3 年。</div>
     </div>`,
   },
   guide: {
     label: "limitation-periods.pdf", badge: "pdf", crumb: ["guides", "court-rules", "limitation-periods.pdf"],
     html: `<div class="pdf-wrap">
-      <div class="pdf-chrome"><span>PDF · Page 3 / 24 · 100%</span><span>Indexed ✓ · searchable by AI</span></div>
+      <div class="pdf-chrome"><span>PDF · 第 3 / 24 页 · 100%</span><span>已索引 ✓ · AI 可检索</span></div>
       <div class="pdf-page">
-        <div class="ph-head"><b>LIMITATION PERIODS — CIVIL CLAIMS</b><span>EFF. 01/2026</span></div>
+        <div class="ph-head"><b>诉讼时效 — 民事案件</b><span>自 2026 年 1 月施行</span></div>
         <table>
-          <tr><th>CLAIM TYPE</th><th>PERIOD</th><th>RUNS FROM</th><th>NOTES</th></tr>
-          <tr><td>Contract breach</td><td>3 years</td><td>Breach / due date</td><td>Most common</td></tr>
-          <tr><td>Property damage</td><td>2 years</td><td>Knowledge of damage</td><td>—</td></tr>
-          <tr><td>Personal injury</td><td>1 year</td><td>Injury / discovery</td><td>Exception: continuing harm</td></tr>
+          <tr><th>案件类型</th><th>期间</th><th>起算</th><th>备注</th></tr>
+          <tr><td>合同违约</td><td>3 年</td><td>违约或到期之日</td><td>最常见</td></tr>
+          <tr><td>财产损害</td><td>2 年</td><td>知道损害之日</td><td>—</td></tr>
+          <tr><td>人身伤害</td><td>1 年</td><td>受伤或发现之日</td><td>例外：持续损害</td></tr>
         </table>
         <table>
-          <tr><th>INTERRUPTION EVENTS</th><th></th></tr>
-          <tr><td>Filing / service of process</td><td>Period restarts</td></tr>
-          <tr><td>Written acknowledgment of debt</td><td>Period restarts</td></tr>
+          <tr><th>时效中断事由</th><th></th></tr>
+          <tr><td>起诉 / 送达</td><td>期间重新起算</td></tr>
+          <tr><td>书面承认债务</td><td>期间重新起算</td></tr>
         </table>
-        <div class="fine">Demo content for UI mock purposes only. Not actual legal guidance.</div>
+        <div class="fine">本文档仅为 UI 演示内容，不构成实际法律意见。</div>
       </div>
     </div>`,
   },

@@ -122,9 +122,9 @@ async function save() {
     pdf.value.annotationStorage.resetModified();
     dirty.value = false;
     emit("saved", data);
-    showToast("Form saved");
+    showToast("表单已保存");
   } catch (e) {
-    showToast("PDF save failed: " + ((e && e.message) || e));
+    showToast("PDF 保存失败：" + ((e && e.message) || e));
   } finally {
     saving.value = false;
   }
@@ -265,19 +265,19 @@ watch(() => [props.targetPage, props.targetSeq], ([page]) => {
   <div ref="wrapRef" class="pv-wrap">
     <embed v-if="fallbackUrl" class="pv-native" :src="fallbackUrl" type="application/pdf" />
     <div v-show="!fallbackUrl && pageCount > 0" class="pv-bar">
-      <span class="pb-pos">PAGE {{ pageNo }} / {{ pageCount }}</span>
+      <span class="pb-pos">第 {{ pageNo }} / {{ pageCount }} 页</span>
       <button v-if="dirty && canSave()" class="pb-btn pb-save" :disabled="saving"
-              title="Save filled form (Ctrl+S)" @click="save">
-        {{ saving ? "SAVING…" : "SAVE" }}
+              title="保存已填写的表单（Ctrl+S）" @click="save">
+        {{ saving ? "保存中…" : "保存" }}
       </button>
       <span class="pb-sp"></span>
-      <button class="pb-btn" title="Zoom out" @click="setZoom(-1)">−</button>
+      <button class="pb-btn" title="缩小" @click="setZoom(-1)">−</button>
       <span class="pb-zoom">{{ zoomLabel() }}</span>
-      <button class="pb-btn" title="Zoom in" @click="setZoom(1)">+</button>
-      <button class="pb-btn pb-fit" :class="{ on: zoom === 0 }" title="Fit width" @click="setZoom(0)">FIT</button>
+      <button class="pb-btn" title="放大" @click="setZoom(1)">+</button>
+      <button class="pb-btn pb-fit" :class="{ on: zoom === 0 }" title="适应宽度" @click="setZoom(0)">适应</button>
     </div>
     <div v-show="!fallbackUrl && !basePageH" class="pv-loading">
-      <div class="pv-spin"></div><span>Rendering…</span>
+      <div class="pv-spin"></div><span>渲染中…</span>
     </div>
     <RecycleScroller
       v-show="!fallbackUrl && basePageH"

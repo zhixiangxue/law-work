@@ -9,18 +9,17 @@ import { openPlan } from "../store.js";
 <template>
   <div class="upgrade">
     <div class="up-card">
-      <div class="up-t">Personal knowledge base is a Pro feature</div>
+      <div class="up-t">个人知识库为专业版功能</div>
       <div class="up-m">
-        On the Free plan your guide library stays local — documents are
-        never sent to the databases, and the assistant can't answer from
-        them. Shared knowledge bases mounted in Settings still work.
+        免费版下您的法规库仅保存在本地 — 文档不会发送到数据库，
+        助手也无法基于它们作答。设置中挂载的共享知识库仍可正常使用。
       </div>
       <div class="up-perks">
-        <div>· Documents indexed into the Document Index</div>
-        <div>· Knowledge Graph built from your guide library</div>
-        <div>· Assistant answers grounded in your own guides</div>
+        <div>· 文档建立文档索引</div>
+        <div>· 基于您的法规库构建知识图谱</div>
+        <div>· 助手基于您自己的法规作答</div>
       </div>
-      <button class="btn-sm primary up-btn" @click="openPlan()">Upgrade</button>
+      <button class="btn-sm primary up-btn" @click="openPlan()">升级</button>
     </div>
   </div>
 </template>

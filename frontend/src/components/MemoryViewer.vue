@@ -155,58 +155,58 @@ Promise.all([loadMemoryConfig(), loadMemos()]).finally(() => { ready.value = tru
     <!-- ===== A. Setup card ===== -->
     <div v-else-if="showSetup" class="setup-scroll">
       <div class="setup-card">
-        <h2>Turn on Work Memory</h2>
+        <h2>开启工作记忆</h2>
         <p class="setup-desc">
-          Memory extracts knowledge from your conversations into searchable
-          knowledge. Pick an embedding provider and an extraction model below.
+          记忆会把对话中的知识提取为可搜索的内容。
+          请在下方选择向量化提供商和提取模型。
         </p>
 
         <!-- ▏Embedding Provider — cascading dropdowns -->
         <div class="field-group">
-          <div class="field-label">Embedding Provider</div>
+          <div class="field-label">向量化提供商</div>
           <div class="field-row">
             <select v-model="embProv" class="field-select" :disabled="!embHasAny">
-              <option value="" disabled>Select provider…</option>
+              <option value="" disabled>选择提供商…</option>
               <option v-for="c in embKeyed" :key="c.provider" :value="c.provider">{{ c.provider }}</option>
             </select>
             <select v-model="embModel" class="field-select" :disabled="!embProv">
-              <option value="" disabled>{{ embProv ? 'Select model…' : '—' }}</option>
+              <option value="" disabled>{{ embProv ? '选择模型…' : '—' }}</option>
               <option v-for="m in embModelOptions" :key="m" :value="m">{{ m }}</option>
             </select>
           </div>
           <div v-if="!embHasAny" class="no-key-hint">
-            No embedding key configured.
-            <a @click="openSettings('embedding')">Open Embedding Settings →</a>
+            尚未配置向量化密钥。
+            <a @click="openSettings('embedding')">打开向量化设置 →</a>
           </div>
         </div>
 
         <!-- ▏Extraction Model — cascading dropdowns -->
         <div class="field-group">
-          <div class="field-label">Extraction Model</div>
+          <div class="field-label">提取模型</div>
           <div class="field-row">
             <select v-model="llmProv" class="field-select" :disabled="!llmHasAny">
-              <option value="" disabled>Select provider…</option>
+              <option value="" disabled>选择提供商…</option>
               <option v-for="c in llmKeyed" :key="c.provider" :value="c.provider">{{ c.provider }}</option>
             </select>
             <select v-model="llmModel" class="field-select" :disabled="!llmProv">
-              <option value="" disabled>{{ llmProv ? 'Select model…' : '—' }}</option>
+              <option value="" disabled>{{ llmProv ? '选择模型…' : '—' }}</option>
               <option v-for="m in llmModelOptions" :key="m" :value="m">{{ m }}</option>
             </select>
           </div>
           <div v-if="!llmHasAny" class="no-key-hint">
-            No LLM key configured.
-            <a @click="openSettings('models')">Open Model Settings →</a>
+            尚未配置 LLM 密钥。
+            <a @click="openSettings('models')">打开模型设置 →</a>
           </div>
         </div>
 
         <!-- One-way door warning -->
         <div v-if="embHasAny && llmHasAny" class="setup-warn">
-          Once memories are stored the embedding provider can't be changed.
-          To switch, delete all memories first.
+          记忆一旦存储，向量化提供商将无法更换。
+          要更换，请先删除全部记忆。
         </div>
 
         <button class="setup-btn" :disabled="!canEnable || saving" @click="enableMemory">
-          {{ saving ? "Saving…" : "Enable Memory" }}
+          {{ saving ? "保存中…" : "启用记忆" }}
         </button>
       </div>
     </div>
@@ -216,17 +216,17 @@ Promise.all([loadMemoryConfig(), loadMemos()]).finally(() => { ready.value = tru
       <div class="mem-toolbar">
         <div class="mem-toolbar-info">
           <span class="mem-toolbar-label">
-            {{ store.memory.memos.length }} memor{{ store.memory.memos.length === 1 ? 'y' : 'ies' }}
+            {{ store.memory.memos.length }} 条记忆
           </span>
           <div class="mem-model-lines">
             <div v-if="store.memory.embedding" class="mm-line">
-              <span class="mm-tag">Embed</span>
+              <span class="mm-tag">向量化</span>
               {{ store.memory.embedding.provider }} / {{ store.memory.embedding.model }}
             </div>
             <div class="mm-line mm-extract" @click="startLlmRePick">
-              <span class="mm-tag">Extract</span>
-              {{ store.memory.llm ? (store.memory.llm.provider + ' / ' + store.memory.llm.model) : 'not set' }}
-              <span class="mm-change">change</span>
+              <span class="mm-tag">提取</span>
+              {{ store.memory.llm ? (store.memory.llm.provider + ' / ' + store.memory.llm.model) : '未设置' }}
+              <span class="mm-change">更换</span>
             </div>
           </div>
         </div>
@@ -237,28 +237,28 @@ Promise.all([loadMemoryConfig(), loadMemos()]).finally(() => { ready.value = tru
 
       <!-- Inline re-pick panel -->
       <div v-if="showLlmRePick" class="repick-panel">
-        <div class="field-label">Change Extraction Model</div>
+        <div class="field-label">更换提取模型</div>
         <div class="field-row">
           <select v-model="reProv" class="field-select">
             <option value="" disabled>Select provider…</option>
             <option v-for="c in llmKeyed" :key="c.provider" :value="c.provider">{{ c.provider }}</option>
           </select>
           <select v-model="reModel" class="field-select" :disabled="!reProv">
-            <option value="" disabled>{{ reProv ? 'Select model…' : '—' }}</option>
+            <option value="" disabled>{{ reProv ? '选择模型…' : '—' }}</option>
             <option v-for="m in reModelOptions" :key="m" :value="m">{{ m }}</option>
           </select>
         </div>
         <div class="repick-actions">
           <button class="btn-sm primary" :disabled="!reProv || !reModel || reSaving"
-                  @click="saveLlmRePick()">{{ reSaving ? "Saving…" : "Save" }}</button>
-          <button class="btn-sm" @click="cancelLlmRePick()">Cancel</button>
+                  @click="saveLlmRePick()">{{ reSaving ? "保存中…" : "保存" }}</button>
+          <button class="btn-sm" @click="cancelLlmRePick()">取消</button>
         </div>
       </div>
 
       <div class="center-header">
         <div class="search-wrap">
           <input class="search-input" type="text" v-model="store.memory.query"
-                 placeholder="Search memories…" @input="onSearchInput" />
+                 placeholder="搜索记忆…" @input="onSearchInput" />
         </div>
       </div>
 
@@ -267,7 +267,7 @@ Promise.all([loadMemoryConfig(), loadMemos()]).finally(() => { ready.value = tru
           <div class="cards-header">
             <button class="mem-delete-all" @click="forgetMemories()">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
-              Delete All
+              全部删除
             </button>
           </div>
           <div v-for="m in store.memory.memos" :key="m.id" class="mem-card">
@@ -281,8 +281,8 @@ Promise.all([loadMemoryConfig(), loadMemos()]).finally(() => { ready.value = tru
               <div v-if="editingId === m.id" class="edit-hint">Esc · ⌘Enter</div>
             </div>
             <div v-if="editingId !== m.id" class="mem-actions">
-              <button title="Edit" @click="startEdit(m)" v-html="SVG_EDIT"></button>
-              <button class="del" title="Delete" @click="deleteMemo(m.id)" v-html="SVG_TRASH"></button>
+              <button title="编辑" @click="startEdit(m)" v-html="SVG_EDIT"></button>
+              <button class="del" title="删除" @click="deleteMemo(m.id)" v-html="SVG_TRASH"></button>
             </div>
           </div>
         </div>
@@ -292,8 +292,8 @@ Promise.all([loadMemoryConfig(), loadMemos()]).finally(() => { ready.value = tru
               <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/>
             </svg>
           </div>
-          <div class="e-title">Nothing yet</div>
-          <div class="e-sub">The agent starts extracting knowledge after your first conversation.</div>
+          <div class="e-title">暂无内容</div>
+          <div class="e-sub">首次对话后，智能体将开始提取知识。</div>
         </div>
       </div>
     </template>

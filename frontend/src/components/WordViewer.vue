@@ -59,7 +59,7 @@ function parseDocx() {
         wordHtml.value = result.value;
         if (result.messages.length) {
           const notes = result.messages.map(m => m.message).join("; ");
-          showToast("Word preview may have formatting differences: " + notes, "warn");
+          showToast("Word 预览可能有格式差异：" + notes, "warn");
         }
         loading.value = false;
       })
@@ -106,7 +106,7 @@ function openExternal() {
       <!-- Loading -->
       <div v-if="loading" class="ww-status">
         <div class="ww-spin"></div>
-        <div class="ww-status-text">Parsing document…</div>
+        <div class="ww-status-text">正在解析文档…</div>
       </div>
 
       <!-- Error -->

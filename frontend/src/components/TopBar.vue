@@ -17,12 +17,12 @@ const upd = computed(() => store.update);
 const updVisible = computed(() => upd.value.enabled && upd.value.state !== "idle");
 const updLabel = computed(() => {
   const u = upd.value;
-  if (u.state === "available") return "Update available";
-  if (u.state === "downloading") return "Downloading...";
-  if (u.state === "ready") return "Install now";
-  if (u.state === "installing") return "Installing…";
-  if (u.state === "error") return "Update failed";
-  return "Update";
+  if (u.state === "available") return "发现新版本";
+  if (u.state === "downloading") return "正在下载…";
+  if (u.state === "ready") return "立即安装";
+  if (u.state === "installing") return "正在安装…";
+  if (u.state === "error") return "更新失败";
+  return "更新";
 });
 const updPct = computed(() => Math.min(100, Math.floor(upd.value.progress || 0)));
 
@@ -38,8 +38,8 @@ function updCall(method) {
   window.pywebview.api[method]().then(s => {
     if (s) setUpdateState(s);
     if (s && s.ok === false)
-      showToast(`Update: ${(s && s.error) || "didn't start"}`);
-  }).catch(e => showToast(`Update: ${(e && e.message) || e}`));
+      showToast(`更新：${(s && s.error) || "未启动"}`);
+  }).catch(e => showToast(`更新：${(e && e.message) || e}`));
 }
 function updClick() {
   if (upd.value.state === "available") { updCall("update_download"); return; }
@@ -102,10 +102,10 @@ function usage() {
    piece of subscription clock worth surfacing outside the Plan page. */
 const planTitle = computed(() => {
   const end = store.planPeriod && store.planPeriod.end;
-  if (!end) return "Pro plan";
+  if (!end) return "专业版";
   const d = new Date(end * 1000)
-    .toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-  return "Pro plan — valid until " + d;
+    .toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" });
+  return "专业版 — 有效期至 " + d;
 });
 
 /* Single home for subscription changes — redemption codes today, downgrades
@@ -142,7 +142,7 @@ function plan() {
       </template>
     </span>
     <span class="tbtn" :class="{ first: !updVisible }"
-          :data-tip="store.chatVisible ? 'Hide chat panel' : 'Show chat panel'"
+          :data-tip="store.chatVisible ? '隐藏聊天面板' : '显示聊天面板'"
           @click="togglePanel('chat')">
       <!-- Layout icon: right strip fills when the panel is open, VS Code style -->
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -152,7 +152,7 @@ function plan() {
         <path v-else d="M15 5.5h3.5a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H15z" fill="currentColor" stroke="none"/>
       </svg>
     </span>
-    <span class="tbtn" :data-tip="store.theme === 'dark' ? 'Light theme' : 'Dark theme'"
+    <span class="tbtn" :data-tip="store.theme === 'dark' ? '浅色主题' : '深色主题'"
           @click="toggleTheme()">
       <svg v-if="store.theme === 'dark'" viewBox="0 0 24 24" fill="none" stroke="currentColor"
            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -168,7 +168,7 @@ function plan() {
          away. The popover's slider rides store.fontScale, persisted via the
          work-repo session. -->
     <div class="fsize">
-      <span class="tbtn" :class="{ on: fontOpen }" :data-tip="fontOpen ? '' : 'Text size'"
+      <span class="tbtn" :class="{ on: fontOpen }" :data-tip="fontOpen ? '' : '文字大小'"
             @click.stop="toggleFont">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -178,10 +178,10 @@ function plan() {
       </span>
       <div v-if="fontOpen" class="fs-pop" @click.stop>
         <div class="fs-head">
-          <span class="fs-label">Text size</span>
+          <span class="fs-label">文字大小</span>
           <!-- Clicking the readout snaps back to 100% -->
           <span class="fs-val" :class="{ def: store.fontScale === 1 }"
-                @click="setFontScale(1)" data-tip="Reset to 100%">{{ Math.round(store.fontScale * 100) }}%</span>
+                @click="setFontScale(1)" data-tip="重置为 100%">{{ Math.round(store.fontScale * 100) }}%</span>
         </div>
         <div class="fs-row">
           <svg class="fs-a sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -202,7 +202,7 @@ function plan() {
          ready to install, red = needs attention; downloading shows a live
          percentage with a progress bar along the bottom edge. -->
     <div v-if="store.user" class="acct">
-      <span class="tbtn" :class="{ on: menuOpen }" :data-tip="menuOpen ? '' : 'Account'" @click.stop="toggleMenu">
+      <span class="tbtn" :class="{ on: menuOpen }" :data-tip="menuOpen ? '' : '账户'" @click.stop="toggleMenu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="7.5" r="4"/>
@@ -224,14 +224,14 @@ function plan() {
                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 20V10M12 20V4M6 20v-6"/>
           </svg>
-          Usage
+          用量
         </div>
         <div class="acct-item" @click="plan">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>
           </svg>
-          Plan
+          套餐
         </div>
         <div class="acct-item" @click="logout">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -239,7 +239,7 @@ function plan() {
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <path d="M16 17l5-5-5-5M21 12H9"/>
           </svg>
-          Sign out
+          退出登录
         </div>
       </div>
     </div>

@@ -9,17 +9,17 @@ import { reactive } from "vue";
 
 export const TOOLS = reactive([
   // Installed out of the box
-  { id: "search",   name: "Document Search",      tag: "FILES",    desc: "Search across case files and practice guides",       status: "up", on: true,  installed: true },
-  { id: "evidence", name: "Evidence Analysis",    tag: "CASE",     desc: "Inventory exhibits and flag gaps vs the checklist",  status: "up", on: true,  installed: true },
-  { id: "draft",    name: "Document Drafting",    tag: "FORMS",    desc: "Draft pleadings and letters from the case file",     status: "up", on: true,  installed: true },
-  { id: "missing",  name: "Missing Docs Check",   tag: "TRACKING", desc: "Track what's still needed for each case",             status: "up", on: true,  installed: true },
+  { id: "search",   name: "文档检索",      tag: "文件",    desc: "检索案件文件与法规",       status: "up", on: true,  installed: true },
+  { id: "evidence", name: "证据分析",    tag: "案件",     desc: "盘点证据并对照清单标记缺口",  status: "up", on: true,  installed: true },
+  { id: "draft",    name: "文书起草",    tag: "文书",    desc: "根据案件材料起草诉状与函件",     status: "up", on: true,  installed: true },
+  { id: "missing",  name: "缺失文档核查",   tag: "跟踪", desc: "跟踪每个案件还缺哪些材料",             status: "up", on: true,  installed: true },
   // On the market shelf
-  { id: "statute",   name: "Statute Research",      tag: "RESEARCH", desc: "Find governing statutes and cite them precisely",  status: "up", on: false, installed: false },
-  { id: "limitation",name: "Limitation Calculator", tag: "DEADLINE", desc: "Compute limitation periods from the case facts",   status: "up", on: false, installed: false },
-  { id: "filing",    name: "Filing Readiness Check",tag: "TRACKING", desc: "Verify a filing is complete before submission",     status: "up", on: false, installed: false },
-  { id: "fees",      name: "Court Fee Calculator",  tag: "PRICING",  desc: "Estimate court fees by claim amount and forum",    status: "up", on: false, installed: false },
-  { id: "email",     name: "Email Drafting",        tag: "COMMS",    desc: "Draft client & opposing counsel emails in your voice", status: "up", on: false, installed: false },
-  { id: "notes",     name: "Meeting Notes",         tag: "COMMS",    desc: "Summarize client calls into the case file",        status: "up", on: false, installed: false },
+  { id: "statute",   name: "法条检索",      tag: "检索", desc: "查找适用法条并精确援引",  status: "up", on: false, installed: false },
+  { id: "limitation",name: "诉讼时效计算器", tag: "期限", desc: "根据案件事实计算诉讼时效",   status: "up", on: false, installed: false },
+  { id: "filing",    name: "立案准备核查",tag: "跟踪", desc: "提交前核查立案材料是否齐全",     status: "up", on: false, installed: false },
+  { id: "fees",      name: "诉讼费计算器",  tag: "费用",  desc: "按诉讼标的额与管辖法院估算诉讼费",    status: "up", on: false, installed: false },
+  { id: "email",     name: "邮件起草",        tag: "沟通",    desc: "以您的语气起草给委托人及对方律师的邮件", status: "up", on: false, installed: false },
+  { id: "notes",     name: "会议纪要",         tag: "沟通",    desc: "将委托人通话摘要归档进案件",        status: "up", on: false, installed: false },
 ]);
 
 export const installedTools = () => TOOLS.filter(t => t.installed);

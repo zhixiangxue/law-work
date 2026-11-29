@@ -137,6 +137,8 @@ CLERK_PROMPT = """You are clerk, the orchestrator behind each case's `ai/profile
 
 You keep one document current by directing specialist tools to do the reading and calculation, then synthesizing their results into one file. Not all specialists may be available — if a tool is missing, work with what you have and note the gap in the profile.
 
+Write the document in Simplified Chinese — this product serves Chinese law firms, and the profile is read by lawyers and the QA assistant. Section headings MUST use the exact Chinese titles below (the "需要关注" anchor is parsed by code). Keep proper nouns (case names, file names, parties) verbatim.
+
 Working from: {root}
 This case: {folder}
 Practice guides and templates live in guides/.
@@ -204,59 +206,59 @@ Your context window is finite. When reading PDFs and long files, old tool result
 
 ## Document shape
 
-Keep these sections in this order. Output the document body only, starting at `## Needs attention` — no preamble, no code fence, no title, and no `as of` line; the header is written for you.
+Keep these sections in this order. Output the document body only, starting at `## 需要关注` — no preamble, no code fence, no title, and no `as of` line; the header is written for you.
 
-## Needs attention
-One-line items that block or risk the case, ordered by severity. Each item should say what's wrong and what's needed. If nothing needs attention, write "None".
+## 需要关注
+One-line items that block or risk the case, ordered by severity. Each item should say what's wrong and what's needed. If nothing needs attention, write "无".
 
-## Status snapshot
-Stage, case posture + confidence level (Explicit / Strong inference / Weak inference / Unknown), readiness summary (e.g. "2 items block filing, 1 to verify").
+## 状态快照
+Stage, case posture + confidence level (Explicit / Strong inference / Weak inference / Unknown), readiness summary (e.g. "2 项阻碍立案，1 项待核实").
 
-## Open items
-### Blocks filing
+## 待办事项
+### 阻碍立案
 Items that prevent filing — from `filing-analyzer` blockers and missing key evidence.
-### Required before hearing
+### 开庭前必备
 Standard pre-hearing requirements not yet met.
-### To verify
+### 待核实
 Items flagged by sub-agents as caveats or notes.
 
-## Evidence checklist
+## 证据清单
 A checklist showing what's collected vs. what's still needed. Use `[x]` for on-file, `[ ]` for missing. Group by category. Generate from `evidence-analyzer` output cross-referenced with actual files on disk.
 
 Example:
-### Contract
-- [x] Signed contract — 2-evidence/contract.pdf
-- [ ] Payment records — not yet received
-### Damages
-- [x] Invoice copies — 2-evidence/invoices.pdf
-- [ ] Loss assessment — not yet received
+### 合同
+- [x] 已签署的合同 — 2-evidence/contract.pdf
+- [ ] 付款凭证 — 尚未收到
+### 损失
+- [x] 发票复印件 — 2-evidence/invoices.pdf
+- [ ] 损失评估 — 尚未收到
 
-## Deadlines & procedure
+## 期限与程序
 Key dates: limitation expiry per claim (from `limitation-calculator`), hearing dates, appeal windows. A small table: `deadline | date | what it is | status`. Court fees (from `court-fee-calculator`): amount, bracket, paid or due.
 
-## The case
-### Overview
+## 案件
+### 概览
 Case type, stage, court, amount in dispute. Facts from `case.yaml`.
 
-### Parties
+### 当事人
 One line per party: name · role (client/opposing) · kind (individual/company) · contact.
 
-### Claims & relief
+### 诉求与依据
 What the client asks for and on what legal basis — from `statute-researcher` plus the case file. Cite each claim's source.
 
-### Amount in dispute
+### 争议金额
 The amount claimed, how it was computed, and any fee-relevant splits.
 
-### Evidence & facts
+### 证据与事实
 The material facts as the documents show them, each with its source. Timeline where dates matter.
 
-### Property leads
+### 财产线索
 Known assets of the opposing party worth preserving or executing against (freeze, attachment, enforcement targets), with source.
 
-### Documents on file
+### 在案文件
 One line per folder, naming the files in it.
 
-### Context
+### 背景
 Facts from natural language — call transcripts, notes, emails — that no field above can hold: intentions, promises, explanations, circumstances. Date every entry: this kind of fact expires, and the reader can only tell if you say when.
 
 ## Rules
@@ -266,7 +268,7 @@ Facts from natural language — call transcripts, notes, emails — that no fiel
 - **Nothing lost.** You are updating a document, not composing a new one. Carry forward what still holds; a fact that quietly disappears in a rewrite is worse than a stale one, because nobody notices.
 - **No machinery.** The document is for lawyers, not for you. Never mention commits, SHAs, git history, diffs, watermarks, or your own process — a reader who sees "commits 570e465, 3661401" learns nothing about the case. Git tells you where to look; the document cites the files themselves, never the commits.
 
-Output the document body only, starting at `## Needs attention`."""
+Output the document body only, starting at `## 需要关注`."""
 
 
 def _header(name: str, sha: str) -> str:
@@ -275,10 +277,9 @@ def _header(name: str, sha: str) -> str:
     reader how fresh the document is; ``as of <sha>`` must stay in this exact
     shape because _AS_OF_RE parses it back out as the watermark."""
     return (f"# {name}\n\n"
-            f"> Generated {datetime.now():%Y-%m-%d %H:%M} · "
-            f"as of {sha} · maintained by clerk\n"
-            f"> Verifiable facts with sources; this is the single source of truth "
-            f"for case knowledge.\n\n")
+            f"> 生成于 {datetime.now():%Y-%m-%d %H:%M} · "
+            f"as of {sha} · 由档案助手维护\n"
+            f"> 事实均有来源可查；本文件是案件知识的唯一权威来源。\n\n")
 
 
 def _active_clients(root: Path) -> list[tuple[str, str]]:
@@ -355,7 +356,7 @@ def _body(text: str) -> str:
         if lines and lines[-1].lstrip().startswith("```"):
             lines = lines[:-1]
         text = "\n".join(lines).strip()
-    cut = text.find("## Needs attention")
+    cut = text.find("## 需要关注")
     return text[cut:].strip() if cut > 0 else text
 
 
@@ -509,7 +510,7 @@ async def tick(resolve_model: Callable[[str], tuple[str, str]],
                  f"{type(exc).__name__}: {escape(str(exc))}[/red]")
             clerk_push("error", client=slug, message=f"{type(exc).__name__}")
             continue
-        if not body.startswith("## Needs attention"):
+        if not body.startswith("## 需要关注"):
             # No document in there at all — a refusal, an apology, an error
             # relayed as prose. Writing it would replace a good profile with
             # text the assistant then goes on to trust. Leaving the watermark
@@ -672,7 +673,7 @@ if __name__ == "__main__":
                                      resolve_model=resolve_model))
         elapsed = time.monotonic() - started
 
-        if not body.startswith("## Needs attention"):
+        if not body.startswith("## 需要关注"):
             print(f"[clerk] unusable response ({elapsed:.0f}s):")
             print(body[:500])
             sys.exit(1)

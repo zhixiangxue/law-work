@@ -18,10 +18,10 @@ const on = id => store.active === id;
 
 const ragCount = computed(() =>
   ok(qInfo.value) && qInfo.value.points != null
-    ? `${Number(qInfo.value.points).toLocaleString()} units` : "");
+    ? `${Number(qInfo.value.points).toLocaleString()} 条` : "");
 const kgCount = computed(() =>
   ok(fInfo.value) && fInfo.value.products != null
-    ? `${fInfo.value.products} guides` : "");
+    ? `${fInfo.value.products} 部法规` : "");
 
 /* Indexing indicator (header's right edge): breathing dot + counts while
    the pipeline works, a quiet dot once everything has settled. Failed
@@ -31,8 +31,8 @@ const idxLive = computed(() =>
 const idxCount = computed(() => {
   const p = store.knowledge.processing || 0, f = store.knowledge.failed || 0;
   const parts = [];
-  if (p) parts.push(`${p} processing`);
-  if (f) parts.push(`${f} failed`);
+  if (p) parts.push(`${p} 处理中`);
+  if (f) parts.push(`${f} 失败`);
   return parts.join(" · ");
 });
 </script>
@@ -40,12 +40,12 @@ const idxCount = computed(() => {
 <template>
   <div class="wrap">
     <div class="panel-header">
-      Knowledge Base
+      知识库
       <!-- The PROCESS face rides the header, not the tree — the tree lists
            stores, this shows the pipeline. Breathing dot + counts in
            flight, quiet once settled; one click opens the Indexing tab. -->
       <span class="icons">
-        <span class="hic idx" :class="{ sel: on('indexing') }" data-tip="Indexing Status" @click="openIndexing()">
+        <span class="hic idx" :class="{ sel: on('indexing') }" data-tip="索引状态" @click="openIndexing()">
           <span class="kdot" :class="{ live: idxLive, bad: store.knowledge.failed > 0 }"></span>
           <span v-if="idxCount" class="kcount" :class="{ live: idxLive }">{{ idxCount }}</span>
         </span>
@@ -54,16 +54,16 @@ const idxCount = computed(() => {
     <div class="tree">
       <div class="node krow" :class="{ selected: on('kbrag') }" @click="selectKbPane('rag')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        <span class="fname">Document Index</span>
+        <span class="fname">文档索引</span>
         <span class="kcount">{{ ragCount }}</span>
       </div>
       <div class="node krow" :class="{ selected: on('kbkg') }" @click="selectKbPane('kg')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        <span class="fname">Knowledge Graph</span>
+        <span class="fname">知识图谱</span>
         <span class="kcount">{{ kgCount }}</span>
       </div>
       <!-- First load: info hasn't landed yet, keep the hint quiet -->
-      <div v-if="!store.kbBrowser.info" class="kloading">loading store info…</div>
+      <div v-if="!store.kbBrowser.info" class="kloading">正在加载存储信息…</div>
     </div>
   </div>
 </template>

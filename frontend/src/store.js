@@ -105,7 +105,7 @@ export const store = reactive({
   chatVisible: true,
 
   sbCtx: "", sbWarn: "", sbRight: "",
-  sync: { cls: "ok", label: "● SYNCED · 2M AGO" },
+  sync: { cls: "ok", label: "● 已同步 · 2 分钟前" },
   // Knowledge Base — document-level counts pushed by the indexer. The
   // status-bar chip reads this; knowledgeRows feeds the panel itself.
   knowledge: { total: 0, processing: 0, failed: 0, pending: 0, canceled: 0 },
@@ -259,8 +259,8 @@ export function applyPlanUpdate(plan, period) {
   const up = KB_PLANS.has(plan) && !KB_PLANS.has(store.plan);
   store.plan = plan;
   showToast(up
-    ? "Upgraded to Pro — personal knowledge base unlocked"
-    : "Downgraded to the Free plan");
+    ? "已升级到专业版 — 个人知识库已解锁"
+    : "已降级到免费版");
 }
 
 /* A renewal landed without a tier change (60s poll) — expiry only, no toast:
@@ -443,7 +443,7 @@ export function loadDemoData() {
   // Chat mocks only when the agent service isn't reachable — with it running
   // (dev stack) the panel is already live and these would clobber a real thread
   if (!store.chat.online) {
-    store.chat.byConv.demo = { title: "Daily Briefing", context: {},
+    store.chat.byConv.demo = { title: "每日简报", context: {},
                                messages: DEMO_CHAT_MESSAGES, streaming: false };
     store.chat.open = ["demo"];
     store.chat.active = "demo";
@@ -475,8 +475,8 @@ export function hideToast() {
 export function announceIndexing(count) {
   if (!count || count < 1) return;
   showToast(
-    `Indexing ${count} document${count > 1 ? "s" : ""} into your knowledge base`,
-    { ms: 8000, action: { label: "View progress", run: openIndexing } });
+    `正在将 ${count} 份文档建立索引到您的知识库`,
+    { ms: 8000, action: { label: "查看进度", run: openIndexing } });
 }
 
 export function setStatus(ctx, warn, right) {
@@ -490,8 +490,8 @@ export function setStatus(ctx, warn, right) {
 export function setToolsStatus() {
   const inst = store.skills.filter(s => s.installed);
   const on = inst.filter(s => s.enabled).length;
-  setStatus(`TOOLS · ${on}/${inst.length} ENABLED`, "",
-            "ALL TOOLS UP");
+  setStatus(`工具 · ${on}/${inst.length} 已启用`, "",
+            "全部工具正常");
 }
 
 /* The Tool Market opens as a regular tab in the editor area (VS Code
@@ -500,7 +500,7 @@ export function setToolsStatus() {
    without a restart — same pull-or-keep-local contract as the work repo. */
 export function openToolMarket() {
   if (!docs.toolmarket) {
-    docs.toolmarket = { label: "Tool Market", badge: "ai",
+    docs.toolmarket = { label: "工具市场", badge: "ai",
                         crumb: ["tools", "market"], pane: "market" };
   }
   refreshSkills();
@@ -518,9 +518,9 @@ export async function installTool(s) {
     const res = await window.pywebview.api.install_skill(s.id);
     if (res && !res.error) {
       store.skills = res;
-      showToast(`${s.name} installed`);
+      showToast(`${s.name} 已安装`);
     } else {
-      showToast((res && res.error) || `could not install ${s.name}`);
+      showToast((res && res.error) || `无法安装 ${s.name}`);
     }
   } finally {
     s.busy = false;
@@ -536,9 +536,9 @@ export async function removeTool(s) {
     const res = await window.pywebview.api.uninstall_skill(s.id);
     if (res && !res.error) {
       store.skills = res;
-      showToast(`${s.name} removed`);
+      showToast(`${s.name} 已移除`);
     } else {
-      showToast((res && res.error) || `could not remove ${s.name}`);
+      showToast((res && res.error) || `无法移除 ${s.name}`);
     }
   } finally {
     s.busy = false;
@@ -554,19 +554,19 @@ export async function toggleSkill(s) {
     store.skills = res;
   } else {
     s.enabled = !newVal;  // revert on failure
-    showToast((res && res.error) || `could not toggle ${s.name}`);
+    showToast((res && res.error) || `无法切换 ${s.name}`);
   }
   setToolsStatus();
-  showToast(`${s.name} ${s.enabled ? "enabled" : "disabled"}`);
+  showToast(`${s.name} 已${s.enabled ? "启用" : "禁用"}`);
 }
 
 let syncTimer = null;
 let syncGuard = null;  // never-spin-forever ceiling for an in-flight sync round
 /* Demo-only mutations (mock tree ops) still flip the fake indicator */
 export function touchSync() {
-  store.sync = { cls: "busy", label: "● SYNCING…" };
+  store.sync = { cls: "busy", label: "● 同步中…" };
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { store.sync = { cls: "ok", label: "● SYNCED · JUST NOW" }; }, 1400);
+  syncTimer = setTimeout(() => { store.sync = { cls: "ok", label: "● 已同步 · 刚刚" }; }, 1400);
 }
 
 /* Ceiling for a sync round trip. Python bounds every git step it takes, so
@@ -597,20 +597,20 @@ function armSyncGuard(ms) {
 export function setSyncState(state, detail) {
   clearTimeout(syncTimer);
   if (state === "busy") {
-    store.sync = { cls: "busy", label: "● SYNCING…" };
+    store.sync = { cls: "busy", label: "● 同步中…" };
     armSyncGuard(SYNC_TIMEOUT_MS);
   } else if (state === "resolving") {
-    store.sync = { cls: "busy", label: "● RESOLVING…" };
+    store.sync = { cls: "busy", label: "● 处理冲突…" };
     // Swap the short ceiling for the long one — a merge legitimately outlives
     // the normal 30s sync timeout.
     armSyncGuard(RESOLVE_TIMEOUT_MS);
   } else if (state === "offline") {
     clearTimeout(syncGuard);
     store.sync = { cls: "off", label: Number(detail) > 0
-      ? `● OFFLINE · ${detail} TO PUSH` : "● OFFLINE · LOCAL COPY" };
+      ? `● 离线 · ${detail} 待推送` : "● 离线 · 仅本地副本" };
   } else {
     clearTimeout(syncGuard);
-    store.sync = { cls: "ok", label: "● SYNCED · JUST NOW" };
+    store.sync = { cls: "ok", label: "● 已同步 · 刚刚" };
   }
   // The working tree just changed shape (edit staged, commit landed, push
   // done) — repaint the source-control colors so they never lie.
@@ -648,9 +648,9 @@ export function loadKnowledge() {
    Status tab instead — see openIndexing.) */
 function kbDoc(pane) {
   return pane === "kg"
-    ? { label: "Knowledge Graph", badge: "kg",
+    ? { label: "知识图谱", badge: "kg",
         crumb: ["knowledge", "knowledge graph"], pane: "kbkg" }
-    : { label: "Document Index", badge: "db",
+    : { label: "文档索引", badge: "db",
         crumb: ["knowledge", "document index"], pane: "kbrag" };
 }
 
@@ -697,11 +697,11 @@ export function openIndexing() {
   // Indexing Status is a KB surface — plans without KB rights have nothing
   // to show and nothing to click into.
   if (!isKbPlan()) {
-    showToast("Indexing is a Pro feature — redeem a code on the Plan page");
+    showToast("索引为专业版功能 — 请在套餐页面兑换激活码");
     return;
   }
   if (!docs.indexing) {
-    docs.indexing = { label: "Indexing Status", badge: "idx",
+    docs.indexing = { label: "索引状态", badge: "idx",
                       crumb: ["indexing"], pane: "indexing" };
   }
   openDoc("indexing");
@@ -721,14 +721,14 @@ export function retryKnowledge(docId, side) {
   window.pywebview.api.retry_index(docId, side).then(res => {
     if (!res || res.error) {
       if (row) row[side + "_status"] = prev;
-      showToast(`Retry failed: ${(res && res.error) || "unknown error"}`);
+      showToast(`重试失败：${(res && res.error) || "未知错误"}`);
       return;
     }
     if (row) row[side + "_status"] = res.status || "processing";
-    if (res.status === "failed") showToast("Retry failed — the service is still unreachable");
+    if (res.status === "failed") showToast("重试失败 — 服务仍不可用");
   }).catch(() => {
     if (row) row[side + "_status"] = prev;
-    showToast("Retry failed — bridge error");
+    showToast("重试失败 — 桥接错误");
   });
 }
 
@@ -879,7 +879,7 @@ export function syncNow() {
     window.pywebview.api.sync_now().then(snap => {
       if (snap && snap.error) {
         setSyncState("offline", "0");
-        showToast(`Sync: ${snap.error}`);
+        showToast(`同步：${snap.error}`);
       } else if (snap) {
         // The backend already pushed the resulting state through setSyncState;
         // all that's left is the freshly pulled tree.
@@ -889,7 +889,7 @@ export function syncNow() {
     return;
   }
   touchSync();
-  showToast("Everything backs up automatically — you never need to press this");
+  showToast("所有内容会自动备份 — 无需手动点击");
 }
 
 /* ================= Chat ================= */
@@ -1015,13 +1015,13 @@ export function setModel(m) {
    themselves (the settings form) pass silentError to keep it off the toast. */
 function writeModels(call, okMsg, opts = {}) {
   if (!window.pywebview) {
-    const error = "Model settings need the desktop app — no bridge in the browser";
+    const error = "模型设置需要在桌面应用中使用 — 浏览器中无桥接";
     if (!opts.silentError) showToast(error);
     return Promise.resolve({ ok: false, error });
   }
   return call.then(res => {
     if (!res || res.error) {
-      const error = (res && res.error) || "could not save";
+      const error = (res && res.error) || "保存失败";
       if (!opts.silentError) showToast(error);
       return { ok: false, error };
     }
@@ -1074,9 +1074,9 @@ export function revealModelsFile() {
 export function setMemoryStatus() {
   const m = store.memory;
   const right = m.embedding
-    ? (m.enabled ? "LEARNING" : "PAUSED")
-    : "NOT CONFIGURED";
-  setStatus(`MEMORY · ${m.memos.length} MEMOR${m.memos.length === 1 ? "Y" : "IES"}`,
+    ? (m.enabled ? "学习中" : "已暂停")
+    : "未配置";
+  setStatus(`记忆 · ${m.memos.length} 条记忆`,
             "", right);
 }
 
@@ -1117,9 +1117,9 @@ export function loadKBConfig() {
 /* Whole-config save: the component edits its local copy, then commits
    everything in one shot — toggles and add/remove can't race each other. */
 export function saveKBConfig(config, okMsg) {
-  if (!window.pywebview) { showToast("Knowledge settings need the desktop app"); return Promise.resolve(false); }
+  if (!window.pywebview) { showToast("知识库设置需要在桌面应用中使用"); return Promise.resolve(false); }
   return window.pywebview.api.save_kb_config(config).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not save knowledge settings"); return false; }
+    if (!res || res.error) { showToast((res && res.error) || "无法保存知识库设置"); return false; }
     store.kb.personal = !!res.personal;
     store.kb.shared = res.shared || [];
     if (okMsg) showToast(okMsg);
@@ -1132,7 +1132,7 @@ export function saveKBConfig(config, okMsg) {
    mounted. The raw result comes back — the caller decides which failure
    to show. */
 export function checkSharedKB(kbId) {
-  if (!window.pywebview) return Promise.resolve({ error: "Knowledge settings need the desktop app" });
+  if (!window.pywebview) return Promise.resolve({ error: "知识库设置需要在桌面应用中使用" });
   return window.pywebview.api.check_shared_kb(kbId);
 }
 
@@ -1164,11 +1164,11 @@ export function loadMemos() {
    reachable from the setup card (empty store).  The key must already be
    configured in Settings → Embedding — the Memory tab just picks which one. */
 export function saveMemoryEmbedding(provider, model = "") {
-  if (!window.pywebview) { showToast("Memory needs the desktop app"); return Promise.resolve(); }
+  if (!window.pywebview) { showToast("记忆功能需要在桌面应用中使用"); return Promise.resolve(); }
   return window.pywebview.api.save_memory_config(provider, model).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not save"); return res; }
+    if (!res || res.error) { showToast((res && res.error) || "保存失败"); return res; }
     return window.pywebview.api.set_memory_enabled(true).then(() => {
-      showToast(`Memory on — embedding with ${provider}`);
+      showToast(`记忆已开启 — 使用 ${provider} 向量化`);
       return loadMemoryConfig().then(loadMemos);
     });
   });
@@ -1178,10 +1178,10 @@ export function saveMemoryEmbedding(provider, model = "") {
    Not a one-way door, so callable any time. The key must already be in
    the top-level llm: section (Models tab). */
 export function saveMemoryLLM(provider, model = "") {
-  if (!window.pywebview) { showToast("Memory needs the desktop app"); return Promise.resolve(); }
+  if (!window.pywebview) { showToast("记忆功能需要在桌面应用中使用"); return Promise.resolve(); }
   return window.pywebview.api.save_memory_llm(provider, model).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not save"); return res; }
-    showToast(`Extraction model set to ${provider}`);
+    if (!res || res.error) { showToast((res && res.error) || "保存失败"); return res; }
+    showToast(`提取模型已设置为 ${provider}`);
     return loadMemoryConfig();
   });
 }
@@ -1189,10 +1189,10 @@ export function saveMemoryLLM(provider, model = "") {
 /* Save embedding provider config (key + model) — Settings → Embedding tab.
    Writes to the top-level `embedding:` section in settings.yaml. */
 export function saveEmbeddingProvider(provider, api_key, model = "") {
-  if (!window.pywebview) { showToast("Memory needs the desktop app"); return Promise.resolve(); }
+  if (!window.pywebview) { showToast("记忆功能需要在桌面应用中使用"); return Promise.resolve(); }
   return window.pywebview.api.save_embedding_provider(provider, api_key, model).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not save key"); return res; }
-    showToast(`${provider} embedding key saved`);
+    if (!res || res.error) { showToast((res && res.error) || "无法保存密钥"); return res; }
+    showToast(`${provider} 向量化密钥已保存`);
     return loadMemoryConfig().then(() => true);
   });
 }
@@ -1210,19 +1210,19 @@ export function loadEmbeddingProviders() {
 export function toggleMemory(enabled) {
   const m = store.memory;
   if (!m.embedding) { openMemorySettings(); return Promise.resolve(); }  // configure first
-  if (!window.pywebview) { showToast("Memory needs the desktop app"); return Promise.resolve(); }
+  if (!window.pywebview) { showToast("记忆功能需要在桌面应用中使用"); return Promise.resolve(); }
   const prev = m.enabled;
   m.enabled = enabled;  // optimistic
   setMemoryStatus();
   return window.pywebview.api.set_memory_enabled(enabled).then(res => {
     if (!res || res.error) {
       m.enabled = prev;
-      showToast((res && res.error) || "could not change memory");
+      showToast((res && res.error) || "无法更改记忆设置");
     } else {
       // Off stops learning, not remembering — say so, or "disabled" reads like
       // the pile just got thrown away.
-      showToast(enabled ? "Memory on — learning from conversations"
-                        : "Memory paused — nothing new will be learned");
+      showToast(enabled ? "记忆已开启 — 将从对话中学习"
+                        : "记忆已暂停 — 不再学习新内容");
     }
     setMemoryStatus();
   });
@@ -1232,7 +1232,7 @@ export function updateMemo(id, content) {
   if (!window.pywebview) return Promise.resolve({ ok: false });
   return window.pywebview.api.update_memo(id, content).then(res => {
     if (!res || res.error) {
-      showToast((res && res.error) || "could not save that memory");
+      showToast((res && res.error) || "无法保存该记忆");
       return { ok: false };
     }
     return loadMemos().then(() => ({ ok: true }));
@@ -1244,22 +1244,21 @@ export function updateMemo(id, content) {
 export function deleteMemo(id) {
   if (!window.pywebview) return Promise.resolve();
   return window.pywebview.api.delete_memo(id).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not delete"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "无法删除"); return; }
     return loadMemos();
   });
 }
 
 export function forgetMemories() {
-  askThen("Delete All Memories",
-          "Everything the agent has learned from your conversations is deleted, "
-          + "along with anything still waiting to be processed. The conversations "
-          + "themselves are untouched. This can't be undone.",
-          "Delete Everything",
+  askThen("删除全部记忆",
+          "智能体从您的对话中学到的所有内容都将被删除，"
+          + "包括仍在等待处理的部分。对话本身不受影响。此操作无法撤销。",
+          "全部删除",
           () => {
-            if (!window.pywebview) { showToast("Memory needs the desktop app"); return; }
+            if (!window.pywebview) { showToast("记忆功能需要在桌面应用中使用"); return; }
             window.pywebview.api.forget_memories().then(res => {
-              if (!res || res.error) { showToast((res && res.error) || "could not clear memory"); return; }
-              showToast("Memory cleared");
+              if (!res || res.error) { showToast((res && res.error) || "无法清空记忆"); return; }
+              showToast("记忆已清空");
               // Reload the config too: an empty bank unlocks the embedder choice.
               loadMemoryConfig();
               loadMemos();
@@ -1277,7 +1276,7 @@ export function loadAgentsMd() {
 }
 
 export function saveAgentsMd(content) {
-  if (!window.pywebview) { showToast("Workspace instructions need the desktop app"); return Promise.resolve(); }
+  if (!window.pywebview) { showToast("工作区说明需要在桌面应用中使用"); return Promise.resolve(); }
   return window.pywebview.api.write_agents_md(content).then(res => {
     if (res && res.error) showToast(res.error);
     return res;
@@ -1291,7 +1290,7 @@ export function saveAgentsMd(content) {
 export function openSettings(initialSection) {
   track("settings.open", { section: initialSection || "models" });
   if (!docs.settings) {
-    docs.settings = { label: "Settings", badge: "set",
+    docs.settings = { label: "设置", badge: "set",
                       crumb: ["settings"], pane: "settings" };
   }
   if (initialSection) docs.settings.initialSection = initialSection;
@@ -1325,17 +1324,17 @@ export const MAX_OPEN_CONVS = 5;
    events onto and ChatPanel.vue renders from. */
 export function convState(convId) {
   const c = store.chat.byConv;
-  if (!c[convId]) c[convId] = { title: "New Chat", context: {}, messages: [], streaming: false };
+  if (!c[convId]) c[convId] = { title: "新对话", context: {}, messages: [], streaming: false };
   return c[convId];
 }
 
 export function openConvInspector(convId = store.chat.active) {
-  if (!store.devMode) { showToast("Conversation inspector is only available in dev mode"); return; }
-  if (!convId) { showToast("No conversation open"); return; }
-  if (!window.pywebview) { showToast("Conversation inspector needs the desktop app"); return; }
+  if (!store.devMode) { showToast("对话检查器仅在开发模式下可用"); return; }
+  if (!convId) { showToast("没有打开的对话"); return; }
+  if (!window.pywebview) { showToast("对话检查器需要在桌面应用中使用"); return; }
   const id = `conv_${String(convId).replace(/[^A-Za-z0-9_-]/g, "_")}`;
   docs[id] = {
-    label: (store.chat.byConv[convId] || {}).title || "Conversation",
+    label: (store.chat.byConv[convId] || {}).title || "对话",
     badge: "ai",
     crumb: ["conversations", String(convId), "inspector"],
     pane: "conv-inspector",
@@ -1347,9 +1346,9 @@ export function openConvInspector(convId = store.chat.active) {
 /* Usage opens as a singleton tab from the account menu — token and cost
    statistics over the work-repo's conversations, per day × model. */
 export function openUsage() {
-  if (!window.pywebview) { showToast("Usage needs the desktop app"); return; }
+  if (!window.pywebview) { showToast("用量统计需要在桌面应用中使用"); return; }
   if (!docs.usage) {
-    docs.usage = { label: "Usage", badge: "$",
+    docs.usage = { label: "用量", badge: "¥",
                    crumb: ["account", "usage"], pane: "usage" };
   }
   openDoc("usage");
@@ -1362,7 +1361,7 @@ export function openUsage() {
    menu, any future entry point all just call this and open the same tab. */
 export function openPlan() {
   if (!docs.plan) {
-    docs.plan = { label: "Plan", badge: "p",
+    docs.plan = { label: "套餐", badge: "p",
                   crumb: ["account", "plan"], pane: "plan" };
   }
   openDoc("plan");
@@ -1385,7 +1384,7 @@ export function switchView(view) {
     const docs = countFiles(store.productTree);
     // No right-slot copy: real indexing state lives in the KNOWLEDGE chip,
     // a static "up to date" claim here could contradict it
-    setStatus(`GUIDE LIBRARY · ${guides.length} GUIDES · ${docs} DOCS`, "", "");
+    setStatus(`法规库 · ${guides.length} 部法规 · ${docs} 份文档`, "", "");
   } else if (view === "tools") {
     // Display/toggle cards — editor and chat stay as they were
     loadSkills();  // quick re-read (no network): picks up install/uninstall changes
@@ -1393,7 +1392,7 @@ export function switchView(view) {
   } else if (view === "knowledge") {
     // Counts are async (they land with kbBrowser.info), so the status bar
     // keeps a plain label — a stale number here could contradict the tree.
-    setStatus("KNOWLEDGE BASE", "", "");
+    setStatus("知识库", "", "");
   } else if (store.client) {
     focusClient();
   } else {
@@ -1448,16 +1447,16 @@ function openProfileAi() {
    live numbers (missing docs, stage) without disturbing the chat or the tabs. */
 function clientStatus(c) {
   setStatus(c.name.toUpperCase() + " · " + c.stageLbl.toUpperCase(),
-            c.broken ? "CASE.YAML MISSING · AI REPAIR AVAILABLE"
-                     : c.missing ? c.missing + " DOCS MISSING" : "",
-            store.repo ? "BACKED UP" : "CASE FILE · LOCAL ONLY");
+            c.broken ? "CASE.YAML 缺失 · 可 AI 修复"
+                     : c.missing ? c.missing + " 份文档缺失" : "",
+            store.repo ? "已备份" : "案件文件 · 仅本地");
 }
 
 function focusFreshClient(c) {
   store.treeTitle = c.id.toUpperCase() + "/";
   store.clientTree = freshClientTree(c);
   // Sidebar + status only — editor strip and conversation are untouched
-  setStatus(c.name.toUpperCase() + " · CONSULTATION", "EMPTY FILE · 0 DOCS", "BACKED UP");
+  setStatus(c.name.toUpperCase() + " · 咨询中", "空文件夹 · 0 份文档", "已备份");
 }
 
 export function showWelcome() {
@@ -1474,8 +1473,8 @@ function welcomeStatus() {
   const gaps = store.clients.filter(c => c.missing > 0);
   const missing = gaps.reduce((n, c) => n + c.missing, 0);
   const home = store.repo ? store.repo.path.replace(/^\/Users\/[^/]+/, "~").toUpperCase() : "~/LAWWORK";
-  setStatus(`${total} CASES · ${open} ACTIVE`,
-            missing ? `${missing} DOCS MISSING ACROSS ${gaps.length} FILES` : "",
+  setStatus(`${total} 个案件 · ${open} 个进行中`,
+            missing ? `${missing} 份文档缺失 · 涉及 ${gaps.length} 个文件夹` : "",
             home);
 }
 
@@ -1500,7 +1499,7 @@ export function openTreeFile(n, path) {
   track("doc.open", { ext: ext || "unknown" });
   if (n.doc) openDoc(n.doc, path);
   else if (store.repo) openRepoFile(path);
-  else showToast(`${n.name} (demo)`);
+  else showToast(`${n.name}（演示文件）`);
 }
 
 /* Extension → the badge/type vocabulary the tree and tabs already speak */
@@ -1594,7 +1593,7 @@ export function openCitation(docId, page) {
   if (!docId || !window.pywebview) return;
   console.log(`[citation] resolving "${docId}" page ${page}`);
   window.pywebview.api.resolve_citation(docId).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "Citation target not found"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "引用目标未找到"); return; }
     console.log(`[citation] resolved → scope="${res.scope}" path="${res.path}"`);
     openRepoFile(res.path, res.scope, { page });
   });
@@ -1740,10 +1739,10 @@ export function restoreSession(sess) {
    rather than greyed — a two-item menu reads faster than a five-item one. */
 export function openTabCtx(e, docId) {
   const i = store.tabs.indexOf(docId);
-  const items = [["tabclose", "Close"]];
-  if (store.tabs.length > 1) items.push(["tabothers", "Close Others"]);
-  if (i > -1 && i < store.tabs.length - 1) items.push(["tabright", "Close to the Right"]);
-  if (store.tabs.length > 1) items.push(null, ["taball", "Close All"]);
+  const items = [["tabclose", "关闭"]];
+  if (store.tabs.length > 1) items.push(["tabothers", "关闭其他"]);
+  if (i > -1 && i < store.tabs.length - 1) items.push(["tabright", "关闭右侧"]);
+  if (store.tabs.length > 1) items.push(null, ["taball", "全部关闭"]);
   store.ctx = { open: true, x: e.clientX, y: e.clientY, items, path: docId, type: "tab" };
 }
 
@@ -1803,16 +1802,16 @@ export function askOk() {
 
 export function createClient(form) {
   if (store.editingClient) { updateClient(store.editingClient.id, form); return; }
-  const name = form.name.trim() || "Case 2026";
+  const name = form.name.trim() || "案件 2026";
   if (!window.pywebview || store.demo) { demoClient(form, name); return; }
   closeNewClient();
-  showToast(`Creating ${slugify(name)}…`);
+  showToast(`正在创建 ${slugify(name)}…`);
   window.pywebview.api.create_case({ ...form, name }).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not create case"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "无法创建案件"); return; }
     // The folder exists now; the fresh snapshot is what puts it in the list
     refreshWorkspace().then(() => {
       openClient(res.id);
-      showToast(`Created cases/${res.id}/`);
+      showToast(`已创建 cases/${res.id}/`);
     });
   });
 }
@@ -1821,32 +1820,32 @@ function updateClient(id, form) {
   // No placeholder fallback here — a blank name on save would silently rename
   // a real case. Keep the modal open so the field can be fixed.
   const name = form.name.trim();
-  if (!name) { showToast("Case name required"); return; }
+  if (!name) { showToast("请填写案件名称"); return; }
   if (noRepo()) { closeNewClient(); return; }
   closeNewClient();
   window.pywebview.api.update_case(id, { ...form, name }).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not update case"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "无法更新案件"); return; }
     // case.yaml changed on disk; the snapshot repaints the list and header
     refreshWorkspace();
-    showToast(`Updated cases/${id}/case.yaml`);
+    showToast(`已更新 cases/${id}/case.yaml`);
   });
 }
 
 /* Plain-browser dev: no repo to scaffold into, so the case lives in memory
    with mock content. `fresh` marks it as demo-only for applySnapshot. */
-function demoClient({ phone, email, type, court, amount, client, opposing }, name) {
+function demoClient({ type, court, amount, client, opposing }, name) {
   const slug = slugify(name);
   amount = (amount || "").trim() || "¥500,000";
   const clientName = client && client.name ? client.name.trim() : name;
   const clientKind = (client && client.kind) || "Individual";
-  store.clients.unshift({ id: slug, name, type, amount, stage: "consultation", stageLbl: "Consultation",
-                          missing: 0, touched: "just now", court: court || "—", fresh: true });
+  store.clients.unshift({ id: slug, name, type, amount, stage: "consultation", stageLbl: "咨询中",
+                          missing: 0, touched: "刚刚", court: court || "—", fresh: true });
   // Demo-only: show a case.yaml viewer doc for the freshly created case
   docs["c_" + slug] = {
     label: "case.yaml", badge: "md", crumb: [slug, "case.yaml"],
     html: `<div class="md-doc">
-      <p class="dim" style="font:400 11px var(--mono)"># Machine-managed by Law Work — do not edit by hand.</p>
-      <h1>${name} <span class="stage consultation">CONSULTATION</span></h1>
+      <p class="dim" style="font:400 11px var(--mono)"># 由 Law Work 自动管理 — 请勿手动编辑。</p>
+      <h1>${name} <span class="stage consultation">咨询</span></h1>
       <pre style="font:400 12px var(--mono); line-height:1.6">schema: 1
 name: ${name}
 type: ${type.toLowerCase().replace(/\s+/g, "_")}
@@ -1856,11 +1855,11 @@ parties:
     role: client
     kind: ${clientKind.toLowerCase()}${opposing && opposing.name ? `\n  - name: ${opposing.name.trim()}\n    role: opposing\n    kind: ${(opposing.kind || "Individual").toLowerCase()}` : ""}
 created: ${new Date().toISOString().slice(0, 10)}</pre>
-      <div class="ai-note"><span class="who">SYSTEM</span> · Drop documents into this folder — clerk will build <b>ai/profile.ai</b> automatically.</div>
+      <div class="ai-note"><span class="who">系统</span> · 将文档放入此文件夹 — 档案助手会自动生成 <b>ai/profile.ai</b>。</div>
     </div>`,
   };
   closeNewClient();
-  showToast(`Created ~/LawWork/cases/${slug}/ (demo)`);
+  showToast(`已创建 ~/LawWork/cases/${slug}/（演示）`);
   touchSync();
   openClient(slug);
 }
@@ -1889,7 +1888,7 @@ export function scopeNow() {
    of miming success — that mock is exactly what made the tree lie before. */
 function noRepo() {
   if (window.pywebview && !store.demo) return false;
-  showToast("Demo mode — no workspace folder to write to");
+  showToast("演示模式 — 没有可写入的工作区文件夹");
   return true;
 }
 
@@ -1918,7 +1917,7 @@ function confirmDiscard(scope, path) {
       && (f.path === path || String(f.path).startsWith(path + "/"));
   });
   if (!dirty.length) return true;
-  return window.confirm(`${dirty.length} open file(s) have unsaved changes that will be lost — continue?`);
+  return window.confirm(`${dirty.length} 个已打开的文件有未保存的修改，继续将丢失 — 是否继续？`);
 }
 
 /* Drop tabs whose file just moved or vanished. No prompt: the caller already
@@ -1943,7 +1942,7 @@ function readAsBase64(file) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result).split(",", 2)[1] || "");
-    r.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    r.onerror = () => reject(new Error(`无法读取 ${file.name}`));
     r.readAsDataURL(file);
   });
 }
@@ -2008,15 +2007,15 @@ async function payloadFromDroppedSource(source) {
 
 function addingLabel(stats) {
   const parts = [];
-  if (stats.files) parts.push(`${stats.files} file${stats.files === 1 ? "" : "s"}`);
-  if (stats.folders) parts.push(`${stats.folders} folder${stats.folders === 1 ? "" : "s"}`);
-  return parts.join(" and ") || "items";
+  if (stats.files) parts.push(`${stats.files} 个文件`);
+  if (stats.folders) parts.push(`${stats.folders} 个文件夹`);
+  return parts.join(" 和 ") || "项目";
 }
 
 function addedLabel(res, stats) {
-  if (stats.folders && !stats.files) return `${stats.folders} folder${stats.folders === 1 ? "" : "s"}`;
-  if (stats.folders) return `${res.count} file${res.count === 1 ? "" : "s"} and ${stats.folders} folder${stats.folders === 1 ? "" : "s"}`;
-  return res.count === 1 ? (res.names && res.names[0]) || "1 file" : `${res.count} files`;
+  if (stats.folders && !stats.files) return `${stats.folders} 个文件夹`;
+  if (stats.folders) return `${res.count} 个文件和 ${stats.folders} 个文件夹`;
+  return res.count === 1 ? (res.names && res.names[0]) || "1 个文件" : `${res.count} 个文件`;
 }
 
 /* Native file picker → copy the picked files into `dirPath` ("" = scope root).
@@ -2025,10 +2024,10 @@ export function addFilesAt(dirPath) {
   const scope = scopeNow();
   if (!scope || noRepo()) return;
   window.pywebview.api.add_files_dialog(scope, dirPath).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not add files"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "无法添加文件"); return; }
     if (!res.count) return;                     // dialog cancelled
     refreshWorkspace().then(() => revealDir(dirPath));
-    showToast(res.count === 1 ? `Added ${res.names[0]}` : `Added ${res.count} files`);
+    showToast(res.count === 1 ? `已添加 ${res.names[0]}` : `已添加 ${res.count} 个文件`);
   });
 }
 
@@ -2044,15 +2043,15 @@ export async function uploadForChat(source) {
   try {
     collected = await payloadFromDroppedSource(source);
   } catch (err) {
-    showToast((err && err.message) || "could not read dropped items");
+    showToast((err && err.message) || "无法读取拖放的项目");
     return [];
   }
   const { payload, stats } = collected;
-  if (stats.skipped) showToast(`Skipped ${stats.skipped} file(s) over 40 MB`);
+  if (stats.skipped) showToast(`已跳过 ${stats.skipped} 个超过 40 MB 的文件`);
   if (!payload.length) return [];
-  showToast(`Adding ${addingLabel(stats)}…`);
+  showToast(`正在添加 ${addingLabel(stats)}…`);
   const res = await window.pywebview.api.upload_files("tmp", "", payload);
-  if (!res || res.error) { showToast((res && res.error) || "upload failed"); return []; }
+  if (!res || res.error) { showToast((res && res.error) || "上传失败"); return []; }
   return (res.roots || (res.names || []).map(name => ({ path: name, name, dir: false })))
     .map(root => ({ scope: "tmp", path: root.path, name: root.name, dir: !!root.dir }));
 }
@@ -2065,19 +2064,19 @@ export async function uploadFiles(dirPath, source) {
   try {
     collected = await payloadFromDroppedSource(source);
   } catch (err) {
-    showToast((err && err.message) || "could not read dropped items");
+    showToast((err && err.message) || "无法读取拖放的项目");
     return;
   }
   const { payload, stats } = collected;
-  if (stats.skipped) showToast(`Skipped ${stats.skipped} file(s) over 40 MB`);
+  if (stats.skipped) showToast(`已跳过 ${stats.skipped} 个超过 40 MB 的文件`);
   if (!payload.length) return;
-  showToast(`Adding ${addingLabel(stats)}…`);
+  showToast(`正在添加 ${addingLabel(stats)}…`);
   const res = await window.pywebview.api.upload_files(scope, dirPath, payload);
-  if (!res || res.error) { showToast((res && res.error) || "upload failed"); return; }
+  if (!res || res.error) { showToast((res && res.error) || "上传失败"); return; }
   await refreshWorkspace();
   revealDir(dirPath);
   const dest = dirPath ? dirPath + "/" : "./";
-  showToast(`Added ${addedLabel(res, stats)} → ${dest}`);
+  showToast(`已添加 ${addedLabel(res, stats)} → ${dest}`);
 }
 
 /* Paste plain text into a folder as untitled.txt. The backend picks
@@ -2085,13 +2084,13 @@ export async function uploadFiles(dirPath, source) {
 async function pasteTextAsFile(dirPath, text) {
   const scope = scopeNow();
   if (!scope || noRepo()) return;
-  showToast("Pasting text…");
+  showToast("正在粘贴文本…");
   const res = await window.pywebview.api.paste_text(scope, dirPath, text);
-  if (!res || res.error) { showToast((res && res.error) || "paste failed"); return; }
+  if (!res || res.error) { showToast((res && res.error) || "粘贴失败"); return; }
   await refreshWorkspace();
   revealDir(dirPath);
   setSel(res.path);
-  showToast(`Pasted ${res.path.split("/").pop()}`);
+  showToast(`已粘贴 ${res.path.split("/").pop()}`);
 }
 
 /* Shared drag handlers. Two payloads land on the tree:
@@ -2205,12 +2204,12 @@ export function moveNode(srcPath, destDir) {
   if (srcPath === destDir) return false;                                     // onto itself
   if (srcPath.split("/").slice(0, -1).join("/") === destDir) return false;   // already there
   if (destDir.startsWith(srcPath + "/")) {
-    showToast("Can't move a folder into itself");
+    showToast("不能将文件夹移动到自身内部");
     return false;
   }
   if (!confirmDiscard(scope, srcPath)) return false;
   window.pywebview.api.move_path(scope, srcPath, destDir).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "move failed"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "移动失败"); return; }
     dropTabs(scope, srcPath);
     refreshWorkspace().then(() => {
       revealDir(destDir);
@@ -2219,7 +2218,7 @@ export function moveNode(srcPath, destDir) {
       const i = store.selPaths.indexOf(srcPath);
       if (i >= 0) store.selPaths.splice(i, 1, res.path);
     });
-    showToast(`Moved ${res.path.split("/").pop()} → ${destDir ? destDir + "/" : "./"}`);
+    showToast(`已移动 ${res.path.split("/").pop()} → ${destDir ? destDir + "/" : "./"}`);
   });
   return true;
 }
@@ -2233,7 +2232,7 @@ export function movePaths(srcPaths, destDir) {
   for (const p of srcPaths) {
     if (!p || p === destDir) continue;
     if (p.split("/").slice(0, -1).join("/") === destDir) continue;   // already there
-    if (destDir.startsWith(p + "/")) { showToast("Can't move a folder into itself"); continue; }
+    if (destDir.startsWith(p + "/")) { showToast("不能将文件夹移动到自身内部"); continue; }
     valid.push(p);
   }
   if (!valid.length) return false;
@@ -2247,7 +2246,7 @@ export function movePaths(srcPaths, destDir) {
   )).then(() => {
     store.selPaths = [];
     refreshWorkspace().then(() => revealDir(destDir));
-    showToast(`Moved ${moved} item${moved !== 1 ? "s" : ""} → ${destDir ? destDir + "/" : "./"}`);
+    showToast(`已移动 ${moved} 个项目 → ${destDir ? destDir + "/" : "./"}`);
   });
   return true;
 }
@@ -2275,8 +2274,8 @@ export function deletePaths(paths) {
     refreshWorkspace();
     if (!done) return;
     showToast(done === 1
-      ? `Deleted ${paths[0].split("/").pop()} · recoverable from History once backed up`
-      : `Deleted ${done} items · recoverable from History once backed up`);
+      ? `已删除 ${paths[0].split("/").pop()} · 备份后可从历史记录恢复`
+      : `已删除 ${done} 个项目 · 备份后可从历史记录恢复`);
   });
 }
 
@@ -2304,8 +2303,8 @@ export function clipNode(paths, cut) {
   const scope = scopeNow();
   if (!paths.length || !scope) return;
   store.clip = { paths: [...paths], scope, cut };
-  const label = paths.length > 1 ? `${paths.length} items` : paths[0].split("/").pop();
-  showToast(`${cut ? "Cut" : "Copied"} ${label}`);
+  const label = paths.length > 1 ? `${paths.length} 个项目` : paths[0].split("/").pop();
+  showToast(`${cut ? "已剪切" : "已复制"} ${label}`);
 }
 
 /* Cut rows render dimmed until the paste (or a new clipboard entry) */
@@ -2317,7 +2316,7 @@ export function pasteFromClip(dirPath) {
   const { paths, scope, cut } = store.clip;
   if (!paths.length) return;
   if (scope !== scopeNow()) {
-    showToast(`${paths[0].split("/").pop()} was copied from ${scope} — paste it there`);
+    showToast(`${paths[0].split("/").pop()} 是从 ${scope} 复制的 — 请在那里粘贴`);
     return;
   }
   if (noRepo()) return;
@@ -2327,7 +2326,7 @@ export function pasteFromClip(dirPath) {
     return;
   }
   const valid = paths.filter(p => !(dirPath === p || dirPath.startsWith(p + "/")));
-  if (valid.length < paths.length) showToast("Can't copy a folder into itself");
+  if (valid.length < paths.length) showToast("不能将文件夹复制到自身内部");
   if (!valid.length) return;
   let pasted = 0;
   Promise.all(valid.map(p =>
@@ -2338,7 +2337,7 @@ export function pasteFromClip(dirPath) {
   )).then(() => {
     store.selPaths = [];
     refreshWorkspace().then(() => revealDir(dirPath));
-    showToast(`Pasted ${pasted} item${pasted !== 1 ? "s" : ""} → ${dirPath ? dirPath + "/" : "./"}`);
+    showToast(`已粘贴 ${pasted} 个项目 → ${dirPath ? dirPath + "/" : "./"}`);
   });
 }
 
@@ -2422,14 +2421,14 @@ export function commitRename(path, newName) {
   if (!node) return;
   const name = newName.trim();
   if (!name || name === node.name) return;
-  if (name.includes("/")) { showToast("Name can't contain /"); return; }
+  if (name.includes("/")) { showToast("名称不能包含 /"); return; }
   const scope = scopeNow();
   if (!scope || noRepo()) return;
   if (!confirmDiscard(scope, path)) return;
   const wasOpen = store.active === `file:${scope}:${path}`;
   const isDir = node.type === "dir";
   window.pywebview.api.rename_path(scope, path, name).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "rename failed"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "重命名失败"); return; }
     dropTabs(scope, path);
     refreshWorkspace().then(() => {
       // Selection paths are strings — keep them pointing at the renamed subtree
@@ -2448,14 +2447,14 @@ export function commitRename(path, newName) {
 /* ================= File tree context menu ================= */
 /* The OS file manager has two names — say the right one */
 const REVEAL_LABEL = navigator.userAgent.includes("Windows")
-  ? "Reveal in Explorer" : "Reveal in Finder";
+  ? "在资源管理器中显示" : "在访达中显示";
 
 /* Pipeline stages for the Mark Status submenu — mirrors workrepo.STAGES.
    The first right-click uses this; the backend copy fetched alongside it
    takes over for every menu after. */
-const FALLBACK_STAGES = [["consultation", "Consultation"], ["retained", "Retained"],
-                         ["filed", "Filed"], ["hearing", "Hearing"],
-                         ["closed", "Closed"], ["dismissed", "Dismissed"]];
+const FALLBACK_STAGES = [["consultation", "咨询中"], ["retained", "已委托"],
+                         ["filed", "已立案"], ["hearing", "庭审中"],
+                         ["closed", "已结案"], ["dismissed", "已驳回"]];
 
 function stageList() { return store.clientStages || FALLBACK_STAGES; }
 
@@ -2477,27 +2476,27 @@ export function openCtxMenu(e, node) {
   const multi = (isFile || isDir) && store.selPaths.length > 1 && store.selPaths.includes(path);
   if (multi) {
     const n = store.selPaths.length;
-    const items = [["chat", `Add ${n} items to Chat`], null,
-                   ["cut", "Cut"], ["copy", "Copy"], ["copypath", "Copy Paths"],
-                   null, ["delete", `Delete ${n} items`]];
+    const items = [["chat", `将 ${n} 个项目加入对话`], null,
+                   ["cut", "剪切"], ["copy", "复制"], ["copypath", "复制路径"],
+                   null, ["delete", `删除 ${n} 个项目`]];
     store.ctx = { open: true, x: e.clientX, y: e.clientY, items, path, type };
     return;
   }
   // Paste only shows where it would actually work — same scope, something held
   const canPaste = store.clip.paths.length > 0 && store.clip.scope === scopeNow();
   const items = [];
-  if (isFile) items.push(["open", "Open"], ["chat", "Add to Chat"], ["history", "History…"], null, ["rename", "Rename…"], ["duplicate", "Duplicate"], ["cut", "Cut"], ["copy", "Copy"]);
-  if (isDir) items.push(["newfile", "New File…"], ["newfolder", "New Folder…"], ["addfiles", "Add Files…"], ["chat", "Add to Chat"], ["history", "History…"], null, ["rename", "Rename…"], ["duplicate", "Duplicate"], ["cut", "Cut"], ["copy", "Copy"]);
-  if (!isFile && !isDir) items.push(["newfile", "New File…"], ["newfolder", "New Folder…"], ["addfiles", "Add Files…"]);
+  if (isFile) items.push(["open", "打开"], ["chat", "加入对话"], ["history", "历史记录…"], null, ["rename", "重命名…"], ["duplicate", "复制副本"], ["cut", "剪切"], ["copy", "复制"]);
+  if (isDir) items.push(["newfile", "新建文件…"], ["newfolder", "新建文件夹…"], ["addfiles", "添加文件…"], ["chat", "加入对话"], ["history", "历史记录…"], null, ["rename", "重命名…"], ["duplicate", "复制副本"], ["cut", "剪切"], ["copy", "复制"]);
+  if (!isFile && !isDir) items.push(["newfile", "新建文件…"], ["newfolder", "新建文件夹…"], ["addfiles", "添加文件…"]);
   // Organizer: blank space at root OR right-click a root-level case directory
   const isRoot = isDir && store.view === "clients" && !path.includes("/");
   if ((!isFile && !isDir) || isRoot) {
     if (store.view === "clients" && hasOrganizableFiles())
-      items.push(["organize", "Organize case files"]);
+      items.push(["organize", "整理案件文件"]);
   }
-  if (canPaste && !isFile) items.push(["paste", "Paste"]);
-  items.push(null, ["copypath", "Copy Path"], ["reveal", REVEAL_LABEL]);
-  if (isFile || isDir) items.push(null, ["delete", "Delete"]);
+  if (canPaste && !isFile) items.push(["paste", "粘贴"]);
+  items.push(null, ["copypath", "复制路径"], ["reveal", REVEAL_LABEL]);
+  if (isFile || isDir) items.push(null, ["delete", "删除"]);
   store.ctx = { open: true, x: e.clientX, y: e.clientY, items, path, type };
 }
 
@@ -2508,15 +2507,15 @@ export function openClientListCtx(e, clientId = "") {
   let items;
   if (clientId) {
     const c = store.clients.concat(store.closed).find(x => x.id === clientId);
-    items = [["openclient", "Open"], ["editclient", "Edit Case…"], ["chatclient", "Add to Chat"],
-       null, ["markstatus", "Mark Status", stageList().map(([k, l]) => ["stage:" + k, l])],
-       null, ["copypath", "Copy Path"], ["reveal", REVEAL_LABEL],
-       null, ["deleteclient", "Delete Case"]];
+    items = [["openclient", "打开"], ["editclient", "编辑案件…"], ["chatclient", "加入对话"],
+       null, ["markstatus", "标记状态", stageList().map(([k, l]) => ["stage:" + k, l])],
+       null, ["copypath", "复制路径"], ["reveal", REVEAL_LABEL],
+       null, ["deleteclient", "删除案件"]];
     store.ctx = { open: true, x: e.clientX, y: e.clientY, items, path: clientId,
                   type: "client", current: c && c.stage ? "stage:" + c.stage : "" };
     return;
   }
-  items = [["newclient", "New Case…"]];
+  items = [["newclient", "新建案件…"]];
   store.ctx = { open: true, x: e.clientX, y: e.clientY, items, path: clientId,
                 type: "clientlist", current: "" };
 }
@@ -2529,13 +2528,13 @@ export function setClientStage(slug, stage) {
   if (store.demo || !window.pywebview) {
     const c = store.clients.concat(store.closed).find(x => x.id === slug);
     if (c) { c.stage = stage; c.stageLbl = label; }
-    showToast(`Marked as ${label}`);
+    showToast(`已标记为 ${label}`);
     return;
   }
   window.pywebview.api.set_case_stage(slug, stage).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not update status"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "无法更新状态"); return; }
     refreshWorkspace();
-    showToast(`Marked as ${label}`);
+    showToast(`已标记为 ${label}`);
   });
 }
 
@@ -2545,8 +2544,8 @@ export function hideCtx() { store.ctx.open = false; }
    the header. The tab's contextmenu.prevent keeps the OS Services menu away. */
 export function openConvTabCtx(e, convId) {
   store.ctx = { open: true, x: e.clientX, y: e.clientY,
-                items: [["convinspect", "Inspect"],
-                        ["exportchat", "Export"]],
+                items: [["convinspect", "查看详情"],
+                        ["exportchat", "导出"]],
                 path: convId, type: "convtab", current: "" };
 }
 
@@ -2554,15 +2553,15 @@ export function openConvTabCtx(e, convId) {
    pywebview bridge; plain-browser dev falls back to a blob download. */
 export function exportChatMd(convId) {
   const cs = store.chat.byConv[convId];
-  if (!cs || !cs.messages.length) { showToast("Nothing to export yet"); return; }
+  if (!cs || !cs.messages.length) { showToast("还没有可导出的内容"); return; }
   const md = buildConvMarkdown(cs.title, cs.messages);
   const filename = (slugify(cs.title || "conversation") || "conversation") + ".md";
   const api = window.pywebview && window.pywebview.api;
   if (api && api.export_conversation_md) {
     api.export_conversation_md(md, filename).then(res => {
-      if (!res || res.error) { showToast((res && res.error) || "Export failed"); return; }
+      if (!res || res.error) { showToast((res && res.error) || "导出失败"); return; }
       if (res.cancelled) return;
-      showToast("Conversation exported");
+      showToast("对话已导出");
     });
     return;
   }
@@ -2630,17 +2629,17 @@ export function ctxAction(act) {
     case "deleteclient": {
       if (noRepo()) break;
       const client = store.clients.concat(store.closed).find(c => c.id === path);
-      askThen("Delete Case", `${(client && client.name) || path} and every document in `
-              + `cases/${path}/ will be removed from this computer. The backup keeps `
-              + `the folder as it was, but the app can't put it back for you.`,
-              "Delete Case", () => {
+      askThen("删除案件", `将删除 ${(client && client.name) || path} 以及 `
+              + `cases/${path}/ 中的全部文档。备份会保留文件夹当时的状态，`
+              + `但应用无法为您还原。`,
+              "删除案件", () => {
         api.delete_case(path).then(res => {
-          if (!res || res.error) { showToast((res && res.error) || "could not delete case"); return; }
+          if (!res || res.error) { showToast((res && res.error) || "无法删除案件"); return; }
           dropTabs(path, "");
           // The snapshot does the rest: a focused case that no longer has a
           // folder drops back to the welcome screen there, not here
           refreshWorkspace();
-          showToast(`Deleted cases/${path}/`);
+          showToast(`已删除 cases/${path}/`);
         });
       });
       break;
@@ -2670,7 +2669,7 @@ export function ctxAction(act) {
     case "newfolder": {
       if (!scope || noRepo()) break;
       api.create_folder(scope, dirPath, "new-folder").then(res => {
-        if (!res || res.error) { showToast((res && res.error) || "could not create folder"); return; }
+        if (!res || res.error) { showToast((res && res.error) || "无法创建文件夹"); return; }
         refreshWorkspace().then(() => {
           revealDir(dirPath);
           // Straight into rename — nobody wants a folder called new-folder
@@ -2682,7 +2681,7 @@ export function ctxAction(act) {
     case "newfile": {
       if (!scope || noRepo()) break;
       api.create_file(scope, dirPath, "untitled.md").then(res => {
-        if (!res || res.error) { showToast((res && res.error) || "could not create file"); return; }
+        if (!res || res.error) { showToast((res && res.error) || "无法创建文件"); return; }
         refreshWorkspace().then(() => {
           revealDir(dirPath);
           startRename(res.path);
@@ -2697,20 +2696,20 @@ export function ctxAction(act) {
       // Right-click a root-level dir: path IS the scope.  Blank space: use focused.
       const orgScope = (type === "dir" && !path.includes("/")) ? path : scope;
       if (!orgScope || noRepo()) break;
-      if (store.organizer.running) { showToast("Organizer is already running"); break; }
-      store.organizer = { running: true, total: 0, done: 0, current: "Starting…" };
+      if (store.organizer.running) { showToast("整理器已在运行"); break; }
+      store.organizer = { running: true, total: 0, done: 0, current: "开始中…" };
       const model = store.currentModel || "";
       window.pywebview.api.organize_client_folder(orgScope, model).then(res => {
         if (!res || res.error) {
-          showToast((res && res.error) || "organizer failed");
+          showToast((res && res.error) || "整理失败");
           store.organizer.running = false;
           return;
         }
         store.organizer = { running: false, total: res.moved, done: res.moved,
-                            current: "Done", clusters: res.clusters };
+                            current: "完成", clusters: res.clusters };
         const n = res.moved || 0;
         const c = (res.clusters || []).length;
-        showToast(`Organized ${n} file${n !== 1 ? "s" : ""} into ${c} cluster${c !== 1 ? "s" : ""}`);
+        showToast(`已整理 ${n} 个文件到 ${c} 个分类`);
         refreshWorkspace();
         // Fade the done state after 3s
         setTimeout(() => {
@@ -2732,9 +2731,9 @@ export function ctxAction(act) {
     case "duplicate": {
       if (!scope || noRepo()) break;
       api.duplicate_path(scope, path).then(res => {
-        if (!res || res.error) { showToast((res && res.error) || "could not duplicate"); return; }
+        if (!res || res.error) { showToast((res && res.error) || "无法复制副本"); return; }
         refreshWorkspace().then(() => { setSel(res.path); });
-        showToast(`Duplicated ${name} → ${res.path.split("/").pop()}`);
+        showToast(`已复制副本 ${name} → ${res.path.split("/").pop()}`);
       });
       break;
     }
@@ -2744,7 +2743,7 @@ export function ctxAction(act) {
                               : (products && !onClient ? "~/LawWork/guides" : `~/LawWork/cases/${scope}`);
       const one = r => (r ? `${root}/${r}` : root);
       navigator.clipboard && navigator.clipboard.writeText(paths.map(p => one(onClient ? rel : p)).join("\n"));
-      showToast("Path copied");
+      showToast("路径已复制");
       break;
     }
     case "reveal":
@@ -2771,18 +2770,18 @@ export function openHistory(path) {
   const node = findNode(activeTree(), path);
   // Open immediately with an empty table; git log lands a moment later
   store.hist = { open: true, name, path, isDir: !!node && node.type === "dir",
-                 title: name.toUpperCase() + " — HISTORY", rows: [] };
+                 title: name.toUpperCase() + " — 历史记录", rows: [] };
   if (!scope || !window.pywebview || store.demo) {
-    store.hist.rows = [["—", "—", "No workspace in demo mode", ""]];
+    store.hist.rows = [["—", "—", "演示模式下没有工作区", ""]];
     return;
   }
   window.pywebview.api.file_history(scope, path).then(res => {
     // The panel may have been closed (or reopened on another file) meanwhile
     if (!store.hist.open || store.hist.path !== path) return;
-    if (!res || res.error) { store.hist.rows = [["—", "—", (res && res.error) || "no history", ""]]; return; }
+    if (!res || res.error) { store.hist.rows = [["—", "—", (res && res.error) || "没有历史记录", ""]]; return; }
     store.hist.rows = res.rows && res.rows.length
       ? res.rows
-      : [["—", "—", "Not backed up yet — history starts at the first backup", ""]];
+      : [["—", "—", "尚未备份 — 历史记录从首次备份开始", ""]];
   });
 }
 
@@ -2793,14 +2792,14 @@ export function restoreVersion(row) {
   const { path, name, isDir } = store.hist;
   const scope = scopeNow();
   if (!sha || !path || !scope || noRepo()) return;
-  if (!window.confirm(`Restore ${name} to how it was on ${when}?`)) return;
+  if (!window.confirm(`将 ${name} 恢复到 ${when} 时的状态？`)) return;
   closeHist();
   window.pywebview.api.restore_version(scope, path, sha).then(res => {
-    if (!res || res.error) { showToast((res && res.error) || "could not restore"); return; }
+    if (!res || res.error) { showToast((res && res.error) || "无法恢复"); return; }
     // Drop the tab first: reopening is what reads the restored bytes off disk
     dropTabs(scope, path);
     refreshWorkspace().then(() => { if (!isDir) openRepoFile(path); });
-    showToast(`Restored ${name} · ${when}`);
+    showToast(`已恢复 ${name} · ${when}`);
   });
 }
 

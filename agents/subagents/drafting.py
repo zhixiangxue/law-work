@@ -22,5 +22,8 @@ Return a concise summary with:
 - Placeholders that need the lawyer's input (dates, choices, confirmations)
 - Risks in the draft worth reviewing before filing
 
-Do not invent facts — every assertion must trace to a document in the case file."""
+Do not invent facts — every assertion must trace to a document in the case file.
+
+Respond in Simplified Chinese — this product serves Chinese law firms. Keep
+case names, file names, and proper nouns verbatim."""
     TIMEOUT_SECS = 180

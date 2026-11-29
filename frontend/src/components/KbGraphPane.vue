@@ -74,7 +74,7 @@ async function toggle(n) {
   const res = await fetchKbChildren(n.id, n.type);
   n.loading = false;
   if (!res || res.error) {
-    n.kidsError = (res && res.error) || "bridge error";
+    n.kidsError = (res && res.error) || "桥接错误";
     return;
   }
   n.kidsError = "";
@@ -90,7 +90,7 @@ async function select(n) {
   const res = await fetchKbNode(n.id, n.type);
   detailLoading.value = false;
   if (!res || res.error) {
-    detail.value = { error: (res && res.error) || "bridge error" };
+    detail.value = { error: (res && res.error) || "桥接错误" };
     return;
   }
   detail.value = res.node;
@@ -132,22 +132,22 @@ onMounted(() => {
     <KbUpgrade v-if="!kbOn" />
     <div v-else class="pane">
       <div v-if="kgError" class="fallback">
-        <div class="fb-t">Knowledge Graph is unavailable</div>
-        <div class="fb-m">{{ kgError }}. Try the refresh button, or sign out and back in if this persists.</div>
+        <div class="fb-t">知识图谱不可用</div>
+        <div class="fb-m">{{ kgError }}。请尝试刷新按钮；若持续出现，请退出后重新登录。</div>
       </div>
       <template v-else>
         <div class="tbar">
-          <span v-if="ok(fInfo)" class="tag">{{ Number(fInfo.nodes).toLocaleString() }} nodes · {{ Number(fInfo.edges).toLocaleString() }} edges</span>
+          <span v-if="ok(fInfo)" class="tag">{{ Number(fInfo.nodes).toLocaleString() }} 个节点 · {{ Number(fInfo.edges).toLocaleString() }} 条边</span>
           <span class="grow"></span>
-          <span class="tag ro">read-only</span>
-          <button class="refresh" :class="{ spinning: spin }" title="Refresh" @click="refresh">
+          <span class="tag ro">只读</span>
+          <button class="refresh" :class="{ spinning: spin }" title="刷新" @click="refresh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
         </div>
         <div class="kg-split">
           <div class="kg-tree">
-            <div v-if="kb.rootsLoading && !tree.length" class="loading">loading authorities…</div>
-            <div v-else-if="!tree.length" class="loading">No graph yet — guides indexed from the library land here.</div>
+            <div v-if="kb.rootsLoading && !tree.length" class="loading">正在加载…</div>
+            <div v-else-if="!tree.length" class="loading">图谱为空 — 法规库中的法规建立索引后会显示在这里。</div>
             <template v-for="{ n, depth } in flatTree" :key="n.type + ':' + n.id">
               <div class="trow" :class="{ sel: selected === n }"
                    :style="{ paddingLeft: 8 + depth * 20 + 'px' }" @click="select(n)">
@@ -159,14 +159,14 @@ onMounted(() => {
                 <span v-if="n.count != null" class="tcount">{{ n.count }}</span>
               </div>
               <div v-if="n.open && n.loading" class="loading"
-                   :style="{ paddingLeft: 28 + depth * 20 + 'px' }">loading…</div>
+                   :style="{ paddingLeft: 28 + depth * 20 + 'px' }">加载中…</div>
               <div v-else-if="n.open && n.kidsError" class="loading"
                    :style="{ paddingLeft: 28 + depth * 20 + 'px' }">{{ n.kidsError }}</div>
             </template>
           </div>
           <div class="kg-detail">
-            <div v-if="detailLoading" class="dempty">loading…</div>
-            <div v-else-if="!detail" class="dempty">Select a node to inspect its properties.</div>
+            <div v-if="detailLoading" class="dempty">加载中…</div>
+            <div v-else-if="!detail" class="dempty">选择节点以查看其属性。</div>
             <div v-else-if="detail.error" class="dempty">{{ detail.error }}</div>
             <template v-else>
               <div class="dh">

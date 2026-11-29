@@ -95,16 +95,16 @@ function copyRaw(id) {
 }
 
 async function refresh() {
-  if (!convId.value) { error.value = "No conversation open"; return; }
-  if (!window.pywebview?.api?.load_conv_inspector) { error.value = "Conversation inspector needs the desktop app"; return; }
+  if (!convId.value) { error.value = "没有打开的对话"; return; }
+  if (!window.pywebview?.api?.load_conv_inspector) { error.value = "对话检查器需要桌面应用"; return; }
   loading.value = true; error.value = ""; rawMap.clear(); rawSeq = 0;
   try {
     const res = await window.pywebview.api.load_conv_inspector(convId.value);
-    if (!res || res.error) throw new Error((res && res.error) || "load failed");
+    if (!res || res.error) throw new Error((res && res.error) || "加载失败");
     data.value = res;
   } catch (e) {
     error.value = e.message || String(e);
-    showToast(`Inspector: ${error.value}`);
+    showToast(`检查器：${error.value}`);
   } finally {
     loading.value = false;
   }
@@ -117,10 +117,10 @@ onMounted(refresh);
   <div class="conv-inspector">
     <aside class="ci-side">
       <div class="ci-bar-group ci-bar-brand">
-        <span class="brand-name">Conv Inspector</span>
-        <span class="brand-sub">{{ loading ? "refreshing…" : `${messages.length} messages` }}</span>
-        <button @click="refresh">Refresh</button>
-        <button @click="copyRaw('')">Copy raw</button>
+        <span class="brand-name">对话检查器</span>
+        <span class="brand-sub">{{ loading ? "刷新中…" : `${messages.length} 条消息` }}</span>
+        <button @click="refresh">刷新</button>
+        <button @click="copyRaw('')">复制原始数据</button>
       </div>
       <div class="ci-bar-group ci-bar-summary">
         <span class="ci-bar-label">msgs</span><b>{{ messages.length }}</b>
@@ -140,7 +140,7 @@ onMounted(refresh);
 
     <main class="ci-main">
       <header class="ci-head">
-        <div class="title"><h1>{{ meta.title || data?.conv_id || convId || "Conversation" }}</h1><div class="meta">{{ data?.path || "" }} · model {{ modelUri(meta) || "unknown" }}</div></div>
+        <div class="title"><h1>{{ meta.title || data?.conv_id || convId || "对话" }}</h1><div class="meta">{{ data?.path || "" }} · 模型 {{ modelUri(meta) || "未知" }}</div></div>
         <div class="stats" v-if="pricedRows.rows.length">
           <div class="stats-grid">
             <div class="hdr">model_uri</div><div class="hdr num">calls</div><div class="hdr num">in</div><div class="hdr num">out</div><div class="hdr num">cache_w</div><div class="hdr num">cache_r</div><div class="hdr num">total</div><div class="hdr num">cost</div>
@@ -151,16 +151,16 @@ onMounted(refresh);
             <div>total</div><div></div><div></div><div></div><div></div><div></div><div></div><div class="num money">{{ money(pricedRows.total) }}{{ pricedRows.unknown ? " + unknown" : "" }}</div>
           </div>
         </div>
-        <div v-else class="empty small">no llm usage metadata</div>
+        <div v-else class="empty small">没有 LLM 用量元数据</div>
       </header>
 
       <div v-if="error" class="empty">{{ error }}</div>
-      <div v-else-if="!data" class="empty">Loading conversation…</div>
+      <div v-else-if="!data" class="empty">正在加载对话…</div>
       <div v-else class="content">
         <section v-for="(g, gi) in grouped" :key="gi" class="turn">
-          <div class="turn-header" :id="g.turn_id ? `turn-${grouped.filter(x => x.turn_id).indexOf(g) + 1}` : null"><span class="turn-num">{{ g.turn_id ? String(grouped.filter(x => x.turn_id).indexOf(g) + 1).padStart(2, "0") : "setup" }}</span><span>{{ g.turn_id ? "turn" : "" }}</span><span class="turn-id">{{ shortId(g.turn_id) }}</span><span>{{ g.messages.length }} msg{{ g.messages.length === 1 ? "" : "s" }}</span></div>
+          <div class="turn-header" :id="g.turn_id ? `turn-${grouped.filter(x => x.turn_id).indexOf(g) + 1}` : null"><span class="turn-num">{{ g.turn_id ? String(grouped.filter(x => x.turn_id).indexOf(g) + 1).padStart(2, "0") : "初始化" }}</span><span>{{ g.turn_id ? "轮" : "" }}</span><span class="turn-id">{{ shortId(g.turn_id) }}</span><span>{{ g.messages.length }} 条消息</span></div>
           <div v-for="(m, mi) in g.messages" :key="mi" class="msg" :class="[`role-${m.role || 'unknown'}`, { 'tool-call-msg': m.role === 'assistant' && m.tool_calls?.length, 'tool-result': m.role === 'tool' }]">
-            <div class="head"><span class="badge" :class="m.role === 'tool' ? 'role-resp' : (m.role === 'assistant' && m.tool_calls?.length ? 'role-req' : `role-${m.role || 'system'}-b`)">{{ m.role === 'tool' ? 'tool call response' : (m.role === 'assistant' && m.tool_calls?.length ? 'tool call request' : m.role) }}</span>
+            <div class="head"><span class="badge" :class="m.role === 'tool' ? 'role-resp' : (m.role === 'assistant' && m.tool_calls?.length ? 'role-req' : `role-${m.role || 'system'}-b`)">{{ m.role === 'tool' ? '工具调用响应' : (m.role === 'assistant' && m.tool_calls?.length ? '工具调用请求' : m.role) }}</span>
               <template v-if="m.role === 'assistant'"><span v-if="modelAndTokens(m).uri" class="model-tag">{{ modelAndTokens(m).uri }}</span><span v-if="modelAndTokens(m).pt || modelAndTokens(m).ct" class="tok">↓ {{ fmtNum(modelAndTokens(m).pt) }}</span><span v-if="modelAndTokens(m).pt || modelAndTokens(m).ct" class="tok">↑ {{ fmtNum(modelAndTokens(m).ct) }}</span><span v-if="modelAndTokens(m).cache" class="tok">cache {{ fmtNum(modelAndTokens(m).cache) }}</span></template>
               <span v-if="m.role === 'tool'" class="subtle">{{ shortId(m.tool_call_id) }}</span><button class="copy" @click="copyRaw(stashRaw(m))">raw</button>
             </div>

@@ -55,14 +55,14 @@ const hits = computed(() => {
 <template>
   <div class="wrap">
     <div class="panel-header">
-      Guide Library
+      法规库
       <span class="icons">
-        <span class="hic" data-tip="Add docs" @click="addFilesAt('')">
+        <span class="hic" data-tip="添加文档" @click="addFilesAt('')">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M12 5v14M5 12h14"/>
           </svg>
         </span>
-        <span class="hic" :class="{ spinning: refreshing }" data-tip="Refresh" @click="onRefresh()">
+        <span class="hic" :class="{ spinning: refreshing }" data-tip="刷新" @click="onRefresh()">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -73,15 +73,15 @@ const hits = computed(() => {
     <div class="filter">
       <svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
            stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input v-model="query" placeholder="Filter files by name…" spellcheck="false" @keydown.esc="query = ''" />
-      <button v-if="query" class="fclear" data-tip="Clear" @click="query = ''">
+      <input v-model="query" placeholder="按文件名筛选…" spellcheck="false" @keydown.esc="query = ''" />
+      <button v-if="query" class="fclear" data-tip="清除" @click="query = ''">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
              stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <!-- Query active: flat filename matches across every authority -->
     <div v-if="query.trim()" class="tree hits">
-      <div v-if="!hits.length" class="no-hits">No files match “{{ query.trim() }}”</div>
+      <div v-if="!hits.length" class="no-hits">没有找到与“{{ query.trim() }}”匹配的文件</div>
       <div v-for="h in hits" :key="h.path" class="node" @click="openTreeFile(h.node, h.path)">
         <span class="fbadge" :class="badgeLabel(h.type)">{{ badgeLabel(h.type).toUpperCase() }}</span>
         <span class="fname">{{ h.name }}</span>
@@ -101,8 +101,8 @@ const hits = computed(() => {
             <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
           </svg>
         </div>
-        <div class="e-title">No guide documents</div>
-        <div class="e-sub">Add practice guides and templates — drag files here, or use the add button above.</div>
+        <div class="e-title">暂无法规文档</div>
+        <div class="e-sub">添加法律法规与模板 — 将文件拖到这里，或使用上方的添加按钮。</div>
       </div>
       <TreeNodes v-else :nodes="store.productTree" :ctx-menu="true" />
     </div>

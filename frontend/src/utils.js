@@ -1,5 +1,31 @@
 /* Shared helpers: tree ops, slugs, composer pill insertion */
 
+/* ================= Chinese display labels =================
+   The backend contract stays English (case.yaml keys and snapshot labels) —
+   the UI maps them to Chinese here so data values never change. */
+export const CASE_TYPE_ZH = {
+  Contract: "合同", Labor: "劳动", Family: "家事", Debt: "债务", Tort: "侵权",
+  Property: "房产", Corporate: "公司", Criminal: "刑事", Other: "其他",
+};
+export const PARTY_KIND_ZH = { Individual: "个人", Company: "公司" };
+export const STAGE_ZH = {
+  consultation: "咨询中", retained: "已委托", filed: "已立案",
+  hearing: "庭审中", closed: "已结案", dismissed: "已驳回",
+};
+export function zhCaseType(t) { return CASE_TYPE_ZH[t] || t || "—"; }
+export function zhPartyKind(k) { return PARTY_KIND_ZH[k] || k || "—"; }
+/* Stage labels arrive as English strings from the backend; the stage key is
+   the stable identity, and terminal stages carry a date suffix ("Closed
+   06/30") that survives into the Chinese label. */
+export function zhStageLbl(c) {
+  if (!c) return "";
+  const s = STAGE_ZH[c.stage];
+  if (!s) return c.stageLbl || "";
+  const m = (c.stageLbl || "").match(/(\d{2}\/\d{2})$/);
+  return m ? `${s} ${m[1]}` : s;
+}
+
+
 export function slugify(n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 
 /* File-type badge for pills — the same vocabulary the tree and tabs speak

@@ -31,11 +31,11 @@ const filtered = computed(() =>
 const tabs = computed(() => {
   const k = store.knowledge;
   return [
-    { id: "all",        label: "All",        n: k.total },
-    { id: "pending",    label: "Pending",    n: k.pending },
-    { id: "processing", label: "Processing", n: k.processing },
-    { id: "failed",     label: "Failed",     n: k.failed },
-    { id: "canceled",   label: "Canceled",   n: k.canceled },
+    { id: "all",        label: "全部",     n: k.total },
+    { id: "pending",    label: "待处理",   n: k.pending },
+    { id: "processing", label: "处理中",   n: k.processing },
+    { id: "failed",     label: "失败",     n: k.failed },
+    { id: "canceled",   label: "已取消",   n: k.canceled },
   ];
 });
 
@@ -53,10 +53,10 @@ function folderName(path) {
 
 /* Failure key → three sentences a lawyer can read. */
 const ERROR_TEXT = {
-  unavailable: "The knowledge service was temporarily unreachable. Click to retry this side.",
-  timeout:     "Processing took too long and was abandoned. Click to retry this side.",
-  vanished:    "The record was lost on the knowledge service. Click to retry this side.",
-  unknown:     "Something went wrong while processing this side. Click to retry.",
+  unavailable: "知识服务暂时不可用。点击重试该侧。",
+  timeout:     "处理超时已中止。点击重试该侧。",
+  vanished:    "知识服务上的记录已丢失。点击重试该侧。",
+  unknown:     "处理该侧时出现问题。点击重试。",
 };
 function failTip(row, side) {
   return ERROR_TEXT[row[side + "_error"]] || ERROR_TEXT.unknown;
@@ -68,16 +68,16 @@ function timeLabel(iso) {
   const t = new Date(iso);
   if (isNaN(t)) return "";
   const diff = (Date.now() - t.getTime()) / 1000;
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  const hm = t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  if (diff < 60) return "刚刚";
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+  const hm = t.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
   const now = new Date();
   const sameDay = t.toDateString() === now.toDateString();
-  if (sameDay) return `Today ${hm}`;
+  if (sameDay) return `今天 ${hm}`;
   const yest = new Date(now); yest.setDate(now.getDate() - 1);
-  if (t.toDateString() === yest.toDateString()) return `Yesterday ${hm}`;
-  if (diff < 7 * 86400) return `${Math.floor(diff / 86400)} days ago`;
-  return t.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (t.toDateString() === yest.toDateString()) return `昨天 ${hm}`;
+  if (diff < 7 * 86400) return `${Math.floor(diff / 86400)} 天前`;
+  return t.toLocaleDateString("zh-CN", { month: "long", day: "numeric" });
 }
 
 onMounted(() => {
@@ -97,10 +97,10 @@ onMounted(() => {
     <table v-if="filtered.length" class="status-grid">
       <thead>
         <tr>
-          <th style="width: 38%">Document</th>
-          <th style="width: 18%">Document Index</th>
-          <th style="width: 20%">Knowledge Graph</th>
-          <th style="width: 16%">Time</th>
+          <th style="width: 38%">文档</th>
+          <th style="width: 18%">文档索引</th>
+          <th style="width: 20%">知识图谱</th>
+          <th style="width: 16%">时间</th>
         </tr>
       </thead>
       <tbody>
@@ -110,24 +110,24 @@ onMounted(() => {
             <div class="meta">{{ folderName(row.file_path) }}</div>
           </td>
           <td v-for="side in ['rag', 'kg']" :key="side">
-            <span v-if="row[side + '_status'] === 'done'" class="chip done">Done</span>
+            <span v-if="row[side + '_status'] === 'done'" class="chip done">已完成</span>
             <span v-else-if="row[side + '_status'] === 'processing'" class="chip working">
-              <span class="spinner"></span>Processing</span>
+              <span class="spinner"></span>处理中</span>
             <span v-else-if="row[side + '_status'] === 'failed'" class="chip failed"
                   :title="failTip(row, side)" @click="retryKnowledge(row.doc_id, side)">
-              <span class="t f">Failed</span><span class="t r">Retry</span></span>
+              <span class="t f">失败</span><span class="t r">重试</span></span>
             <span v-else-if="row[side + '_status'] === 'canceled'" class="chip canceled"
-                  title="Superseded by a newer version of this document.">Canceled</span>
+                  title="已被该文档的更新版本取代。">已取消</span>
             <span v-else-if="row[side + '_status'] === 'na'" class="chip na"
-                  title="This document type doesn't go through the knowledge graph.">N/A</span>
-            <span v-else class="chip pending">Pending</span>
+                  title="该文档类型不经过知识图谱。">N/A</span>
+            <span v-else class="chip pending">待处理</span>
           </td>
           <td class="time">{{ timeLabel(row.updated_at) }}</td>
         </tr>
       </tbody>
     </table>
     <div v-else class="empty">
-      {{ rows.length ? "Nothing in this filter." : "Nothing indexed yet — add documents to the product library." }}
+      {{ rows.length ? "该筛选下无内容。" : "尚未建立索引 — 请向法规库添加文档。" }}
     </div>
   </div>
 </template>

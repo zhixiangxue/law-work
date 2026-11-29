@@ -150,7 +150,7 @@ function openExternal() {
       <!-- Loading -->
       <div v-if="loading" class="ew-status">
         <div class="ew-spin"></div>
-        <div class="ew-status-text">Parsing workbook…</div>
+        <div class="ew-status-text">正在解析工作簿…</div>
       </div>
 
       <!-- Error -->
@@ -197,7 +197,7 @@ function openExternal() {
 
       <!-- Empty workbook -->
       <div v-else class="ew-status">
-        <div class="ew-status-text">Workbook contains no sheets.</div>
+        <div class="ew-status-text">工作簿中没有工作表。</div>
       </div>
     </div>
   </div>

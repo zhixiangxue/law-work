@@ -70,7 +70,7 @@ onUnmounted(() => {
   <div v-show="bub.show" id="sel-bubble" :style="{ left: bub.x + 'px', top: bub.y + 'px' }"
        @mousedown.prevent @click="addToContext">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    Add to chat
+    加入对话
   </div>
 </template>
 

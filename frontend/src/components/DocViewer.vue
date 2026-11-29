@@ -250,11 +250,11 @@ const modKey = isMac ? "⌘" : "CTRL";
       </template>
       <!-- IDE model: dirty state + explicit save; md family can flip to a rendered view -->
       <span v-if="editableText" class="save-state" :class="{ dirty: doc.file.dirty }">
-        {{ doc.file.dirty ? "● UNSAVED · " + saveKey : "SAVED" }}
+        {{ doc.file.dirty ? "● 未保存 · " + saveKey : "已保存" }}
       </span>
       <span v-if="editableText && isMarkdown" class="mode-seg">
-        <button :class="{ on: fileMode === 'edit' }" @click="setMode('edit')">EDIT</button>
-        <button :class="{ on: fileMode === 'preview' }" @click="setMode('preview')">PREVIEW</button>
+        <button :class="{ on: fileMode === 'edit' }" @click="setMode('edit')">编辑</button>
+        <button :class="{ on: fileMode === 'preview' }" @click="setMode('preview')">预览</button>
       </span>
     </div>
     <!-- Real repo files: loading / error / pdf / image / markdown / plain text -->
@@ -265,20 +265,20 @@ const modKey = isMac ? "⌘" : "CTRL";
       </div>
       <div v-else-if="doc.file.status === 'error'" class="frame-fallback">
         <div class="fb-card"><div class="fb-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-          <div class="fb-title">Can't open {{ doc.label }}</div>
+          <div class="fb-title">无法打开 {{ doc.label }}</div>
           <div class="fb-note">{{ doc.file.message }}</div>
         </div>
       </div>
       <!-- Inline diff: agent / external edit → show changes before the LO edits -->
       <div v-else-if="hasDiff" class="diff-view-wrap">
         <div class="diff-banner">
-          <span class="diff-banner-msg">Agent edited this file</span>
+          <span class="diff-banner-msg">AI 已修改此文件</span>
           <span class="diff-banner-stat">
-            {{ diffStats.adds }} addition{{ diffStats.adds !== 1 ? 's' : '' }}
+            {{ diffStats.adds }} 处新增
             &middot;
-            {{ diffStats.dels }} deletion{{ diffStats.dels !== 1 ? 's' : '' }}
+            {{ diffStats.dels }} 处删除
           </span>
-          <button class="diff-dismiss" @click="doDismissDiff">Back to editor</button>
+          <button class="diff-dismiss" @click="doDismissDiff">返回编辑器</button>
         </div>
         <div class="diff-body">
           <div v-for="(h, i) in diffHunks" :key="i" class="diff-line" :class="h.type">
@@ -316,7 +316,7 @@ const modKey = isMac ? "⌘" : "CTRL";
       <div v-else class="frame-fallback">
         <span class="fb-title">{{ doc.label }}</span>
         <span class="fb-dash">&mdash;</span>
-        <span class="fb-sub">no preview</span>
+        <span class="fb-sub">无预览</span>
       </div>
     </template>
     <!-- Component-backed panes (Tool Market, model settings) — real Vue
@@ -337,12 +337,12 @@ const modKey = isMac ? "⌘" : "CTRL";
   <!-- IDE-style empty state: nothing is auto-opened, hint at how to get started -->
   <div id="empty-editor" v-else>
     <div class="e-mark">LAW <span class="inv">WORK</span></div>
-    <div class="e-sub">Drop the docs. The AI does the paperwork.</div>
+    <div class="e-sub">拖入文档，AI 为您处理文书工作。</div>
     <div class="e-hints">
-      <div class="e-hint"><span>Open a client</span><span class="e-how">click it in the sidebar</span></div>
-      <div class="e-hint"><span>Open a file</span><span class="e-how">click it in the client tree</span></div>
-      <div class="e-hint"><span>Add documents</span><span class="e-how">drop files onto the tree</span></div>
-      <div class="e-hint"><span>New client</span><span class="e-how"><kbd>{{ modKey }}</kbd><kbd>N</kbd></span></div>
+      <div class="e-hint"><span>打开案件</span><span class="e-how">在侧边栏中点击</span></div>
+      <div class="e-hint"><span>打开文件</span><span class="e-how">在案件树中点击</span></div>
+      <div class="e-hint"><span>添加文件</span><span class="e-how">将文件拖到案件树</span></div>
+      <div class="e-hint"><span>新建案件</span><span class="e-how"><kbd>{{ modKey }}</kbd><kbd>N</kbd></span></div>
     </div>
   </div>
 </template>

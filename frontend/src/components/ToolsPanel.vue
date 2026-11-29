@@ -11,11 +11,11 @@ const installed = computed(() => store.skills.filter(s => s.installed));
 
 <template>
   <div class="wrap">
-    <div class="panel-header">Tools
+    <div class="panel-header">工具
       <!-- Same header-action idiom as the client list's add / refresh buttons;
            blocks-with-one-incoming is the extensions-market glyph — "add pieces to your kit" -->
       <span class="icons">
-        <span class="mkt" data-tip="Explore the tool market" @click="openToolMarket()">
+        <span class="mkt" data-tip="浏览工具市场" @click="openToolMarket()">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
             <rect x="3" y="3" width="8" height="8"/>
             <rect x="3" y="13" width="8" height="8"/>
@@ -34,9 +34,9 @@ const installed = computed(() => store.skills.filter(s => s.installed));
           <rect x="3" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><path d="M17 2v7M13.5 5.5h7"/>
         </svg>
       </div>
-      <div class="e-title">No tools installed</div>
-      <div class="e-sub">Browse the market to add skills for your assistant.</div>
-      <button class="e-btn" @click="openToolMarket()">Explore the tool market →</button>
+      <div class="e-title">尚未安装任何工具</div>
+      <div class="e-sub">前往市场为您的助手添加技能。</div>
+      <button class="e-btn" @click="openToolMarket()">浏览工具市场 →</button>
     </div>
 
     <div v-else class="cards">
@@ -46,14 +46,14 @@ const installed = computed(() => store.skills.filter(s => s.installed));
           <span class="tname">{{ s.name }}</span>
           <!-- Uninstall lives here, next to the switch — the market only installs.
                Same trash shape as chat's delete; no inner lines, stays crisp small -->
-          <span class="rm" data-tip="Remove this tool" @click="removeTool(s)">
+          <span class="rm" data-tip="移除该工具" @click="removeTool(s)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
             </svg>
           </span>
           <!-- Permission switch: LO decides what the agent may touch -->
           <span class="switch" :class="{ on: s.enabled }"
-                :data-tip="s.enabled ? 'Agent may use this skill — click to disable' : 'Disabled — click to allow'"
+                :data-tip="s.enabled ? '智能体可以使用该技能 — 点击禁用' : '已禁用 — 点击启用'"
                 @click="toggleSkill(s)"><span class="knob"></span></span>
         </div>
         <div class="desc">{{ s.description }}</div>

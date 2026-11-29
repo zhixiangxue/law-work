@@ -17,10 +17,10 @@ const onPro = computed(() => store.plan === "pro");
 const periodEnd = computed(() => (store.planPeriod && store.planPeriod.end) || null);
 const validUntil = computed(() => {
   if (!periodEnd.value) return "";
-  // Fixed locale: the surrounding copy is English, the date must be too —
+  // Fixed locale: the surrounding copy is Chinese, so the date must be too —
   // an empty locale array follows the OS language and mixes scripts.
   return new Date(periodEnd.value * 1000)
-    .toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    .toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" });
 });
 const daysLeft = computed(() =>
   periodEnd.value ? (periodEnd.value * 1000 - Date.now()) / 86400000 : null);
@@ -50,7 +50,7 @@ async function redeem() {
   try {
     const res = await window.pywebview.api.redeem_code(c);
     if (!res || res.error) {
-      err.value = (res && res.error) || "Redemption failed";
+      err.value = (res && res.error) || "兑换失败";
       return;
     }
     redeemOpen.value = false;   // success: the plan push flips the badges
@@ -63,45 +63,45 @@ async function redeem() {
 <template>
   <div class="plan-page">
     <div class="plan-col">
-      <h1 class="plan-title">Plan</h1>
-      <p class="plan-intro">How the assistant works with your product library.</p>
+      <h1 class="plan-title">套餐</h1>
+      <p class="plan-intro">助手如何与您的法规库协同工作。</p>
 
       <!-- One card per plan; the current one wears the badge and the brand
            border. Equal heights, features aligned row by row. -->
       <div class="plan-grid">
         <div class="plan-card" :class="{ current: !onPro }">
           <div class="pc-head">
-            <span class="pc-name">Free</span>
-            <span v-if="!onPro" class="pc-cur">Current plan</span>
+            <span class="pc-name">免费版</span>
+            <span v-if="!onPro" class="pc-cur">当前套餐</span>
           </div>
-          <div class="pc-price">$0</div>
-          <div class="pc-sub">for everyone, forever</div>
+          <div class="pc-price">¥0</div>
+          <div class="pc-sub">面向所有人，永久可用</div>
           <ul class="pc-feats">
-            <li>Personal workspace and assistant</li>
-            <li>Colleagues' shared knowledge bases</li>
-            <li class="no">Personal knowledge base</li>
+            <li>个人工作区与助手</li>
+            <li>同事共享的知识库</li>
+            <li class="no">个人知识库</li>
           </ul>
           <!-- Current plan keeps a visible but inert Subscribe so both cards
                line up; a downgrade control will take this slot later. -->
-          <button v-if="!onPro" class="btn-sm primary pc-cta" disabled>Subscribe</button>
+          <button v-if="!onPro" class="btn-sm primary pc-cta" disabled>订阅</button>
           <div v-else class="pc-cta ph"></div>
         </div>
 
         <div class="plan-card" :class="{ current: onPro }">
           <div class="pc-head">
-            <span class="pc-name">Pro</span>
-            <span v-if="onPro" class="pc-cur">Current plan</span>
+            <span class="pc-name">专业版</span>
+            <span v-if="onPro" class="pc-cur">当前套餐</span>
           </div>
-          <div class="pc-price">Beta</div>
+          <div class="pc-price">内测</div>
           <!-- Subscribed: the expiry line takes over the sub slot — it is the
                one place the clock is visible, so renewal urgency tints it. -->
           <div class="pc-sub" :class="{ warn: onPro && expiringSoon }">
-            {{ onPro && validUntil ? "Valid until " + validUntil : "unlock with a redemption code" }}
+            {{ onPro && validUntil ? "有效期至 " + validUntil : "使用兑换码解锁" }}
           </div>
           <ul class="pc-feats">
-            <li>Everything in Free</li>
-            <li>Personal knowledge base — your library, indexed</li>
-            <li>Knowledge Graph built from your guides</li>
+            <li>包含免费版全部功能</li>
+            <li>个人知识库 — 您的法规库，已建索引</li>
+            <li>基于您的法规构建的知识图谱</li>
           </ul>
           <!-- The CTA row is the only thing that swaps: the button becomes
                input + Redeem/Cancel, same row height, card body untouched
@@ -109,16 +109,16 @@ async function redeem() {
                users keep the same interaction — a renewal is just another
                code, it stacks onto the current expiry. -->
           <button v-if="!redeemOpen" class="btn-sm primary pc-cta" @click="startSubscribe">
-            {{ onPro ? "Renew with code" : "Subscribe" }}
+            {{ onPro ? "使用兑换码续费" : "订阅" }}
           </button>
           <div v-else class="rd-inline">
-            <input ref="codeInput" v-model="code" type="text" placeholder="Redemption code"
+            <input ref="codeInput" v-model="code" type="text" placeholder="兑换码"
                    spellcheck="false" :disabled="busy"
                    @keydown.enter="redeem" @keydown.esc="redeemOpen = false" />
             <button class="btn-sm primary" :disabled="busy || !code.trim()" @click="redeem">
-              {{ busy ? "Redeeming…" : onPro ? "Renew" : "Subscribe" }}
+              {{ busy ? "兑换中…" : onPro ? "续费" : "订阅" }}
             </button>
-            <button class="btn-sm" :disabled="busy" @click="redeemOpen = false">Cancel</button>
+            <button class="btn-sm" :disabled="busy" @click="redeemOpen = false">取消</button>
           </div>
           <p v-if="err" class="rd-err">{{ err }}</p>
         </div>

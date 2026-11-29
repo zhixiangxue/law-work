@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
   <div class="lv-root">
     <!-- Toolbar -->
     <div class="lv-toolbar">
-      <span class="lv-title">Console</span>
+      <span class="lv-title">控制台</span>
 
       <!-- Level filter chips -->
       <span class="lv-filters">
@@ -125,18 +125,18 @@ onBeforeUnmount(() => {
       </span>
 
       <!-- Search -->
-      <input class="lv-search" v-model="search" placeholder="Search…" spellcheck="false" />
+      <input class="lv-search" v-model="search" placeholder="搜索…" spellcheck="false" />
 
       <span class="lv-actions">
-        <span class="lv-meta">{{ entries.length }}/{{ rawLines.length }} lines</span>
-        <button class="lv-clear" @click="clearLog">Clear</button>
+        <span class="lv-meta">{{ entries.length }}/{{ rawLines.length }} 行</span>
+        <button class="lv-clear" @click="clearLog">清空</button>
       </span>
     </div>
 
     <!-- Log body -->
     <div class="lv-body" ref="logEl" @scroll="onLogScroll">
       <div v-if="entries.length === 0" class="lv-empty">
-        {{ rawLines.length === 0 ? 'Waiting for output…' : 'No matching lines.' }}
+        {{ rawLines.length === 0 ? '等待输出…' : '没有匹配的行。' }}
       </div>
       <div v-for="(e, i) in entries" :key="i" :class="['lv-line', lvClass(e.level)]">
         <span v-if="e.ts" class="lv-ts">{{ e.ts }}</span>

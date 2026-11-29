@@ -30,22 +30,22 @@ const SVG_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 <template>
   <div class="wrap">
-    <div class="panel-header">Memory</div>
+    <div class="panel-header">记忆</div>
     <div class="bank-list">
       <!-- Row: Work Memory (living, the one mem-agent fills) -->
       <div class="bank-row" :class="{ active: bankActive }" @click="openMemoryBank()">
         <div class="bank-row-top">
-          <span class="bank-name">Work Memory</span>
+          <span class="bank-name">工作记忆</span>
           <div class="toggle" :class="{ on: store.memory.enabled }"
-               title="Enable / disable auto-extraction"
+               title="启用 / 禁用自动提取"
                @click.stop="onToggle">
             <span class="slider"></span>
           </div>
         </div>
         <div class="bank-meta">
-          <span class="bank-count">{{ store.memory.memos.length }} memories</span>
+          <span class="bank-count">{{ store.memory.memos.length }} 条记忆</span>
         </div>
-        <button class="del-btn" title="Delete all memories in this bank"
+        <button class="del-btn" title="删除该记忆库中的全部记忆"
                 @click.stop="forgetMemories()" v-html="SVG_TRASH">
         </button>
       </div>

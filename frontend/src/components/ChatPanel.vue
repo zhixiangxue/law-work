@@ -122,7 +122,7 @@ function sendMsg() {
       skipped++;  // OS drop — no repo identity, the agent can't read it
     }
   });
-  if (skipped) showToast("Drop OS files into the file tree first — only workspace files attach");
+  if (skipped) showToast("请先将系统文件拖入文件树 — 仅工作区文件可附件");
   const clone = input.cloneNode(true);
   clone.querySelectorAll(".pill").forEach(x => x.remove());
   const text = clone.textContent.trim();
@@ -340,7 +340,7 @@ function onPaste(e) {
   // to look; a plain empty paste costs one cheap bridge call at most.
   window.pywebview?.api?.paste_clipboard_files?.().then(res => {
     if (!res || res.error) { if (res?.error) showToast(res.error); return; }
-    if (res.skipped) showToast(`Skipped ${res.skipped} file(s) over the size limit`);
+    if (res.skipped) showToast(`已跳过 ${res.skipped} 个超出大小限制的文件`);
     const roots = res.roots || [];
     roots.forEach(r => insertPill(r.name, !!r.dir, { scope: "tmp", path: r.path }));
     if (roots.length) inputEl.value?.focus();
@@ -439,18 +439,18 @@ onUnmounted(() => document.removeEventListener("click", closeMenu));
              :class="{ active: id === store.chat.active, streaming: (store.chat.byConv[id] || {}).streaming }"
              @click="focusTab(id)" @contextmenu.prevent="openConvTabCtx($event, id)">
           <span class="ct-dot"></span>
-          <span class="ct-title">{{ (store.chat.byConv[id] || {}).title || "New Chat" }}</span>
-          <span class="ct-x" data-tip="Close tab" @click.stop="closeConvTab(id)">
+          <span class="ct-title">{{ (store.chat.byConv[id] || {}).title || "新对话" }}</span>
+          <span class="ct-x" data-tip="关闭标签页" @click.stop="closeConvTab(id)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </span>
         </div>
       </div>
       <span class="ch-icons">
-        <span v-if="!store.chat.online" class="offline" data-tip="Agent service offline">●</span>
-        <span data-tip="New chat" @click="newChatTab()">
+        <span v-if="!store.chat.online" class="offline" data-tip="Agent 服务离线">●</span>
+        <span data-tip="新建对话" @click="newChatTab()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         </span>
-        <span data-tip="Chat history" @click.stop="store.historyOpen = !store.historyOpen">
+        <span data-tip="对话历史" @click.stop="store.historyOpen = !store.historyOpen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
         </span>
       </span>
@@ -470,7 +470,7 @@ onUnmounted(() => document.removeEventListener("click", closeMenu));
       <div id="input-wrap" :class="{ dragover }">
         <div id="chat-input" ref="inputEl" contenteditable="true"
              :style="inputH ? { height: inputH + 'px' } : null"
-             data-placeholder="Ask a question, drop or paste a file, or @ a client…"
+             data-placeholder="提问、拖入或粘贴文件、或 @ 某个案件…"
              @keydown="onKey" @input="scanMention" @paste="onPaste" @blur="onInputBlur"></div>
         <!-- @ client picker — anchored above the box like the model menu -->
         <div id="mention-menu" v-if="mentionOpen">
@@ -480,7 +480,7 @@ onUnmounted(() => document.removeEventListener("click", closeMenu));
             <span class="mn-name">{{ c.name }}</span>
             <span class="mn-meta">{{ c.purpose }} · {{ c.amount }}</span>
           </div>
-          <div v-if="!mentionList.length" class="mn-item none">no client matches</div>
+          <div v-if="!mentionList.length" class="mn-item none">没有匹配的案件</div>
         </div>
         <div id="input-actions">
           <div id="model-wrap">
@@ -491,13 +491,13 @@ onUnmounted(() => document.removeEventListener("click", closeMenu));
               <div v-for="m in store.models" :key="m.ref" class="m-item" @click="pickModel(m)">
                 {{ m.label }}<span v-if="m.ref === store.currentModel" class="tick">✓</span>
               </div>
-              <div v-if="!store.models.length" class="m-item none">nothing configured yet</div>
+              <div v-if="!store.models.length" class="m-item none">尚未配置模型</div>
               <div class="m-sep"></div>
-              <div class="m-item add" @click="openSettings()">Manage models…</div>
+              <div class="m-item add" @click="openSettings()">管理模型…</div>
             </div>
           </div>
           <button id="send-btn" :class="{ stop: activeCs && activeCs.streaming }"
-                  :data-tip="activeCs && activeCs.streaming ? 'Stop' : undefined"
+                  :data-tip="activeCs && activeCs.streaming ? '停止' : undefined"
                   @click="sendMsg()">
             <!-- stop: filled square; send: up arrow — SVG, never text glyphs -->
             <svg v-if="activeCs && activeCs.streaming" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>

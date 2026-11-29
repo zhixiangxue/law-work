@@ -1774,10 +1774,10 @@ def update_case(slug: str, data: dict) -> dict:
         meta["amount"] = int(facts["digits"])
     else:
         meta.pop("amount", None)        # cleared in the form = cleared in the file
+    # Contact is no longer form-owned (the intake form dropped phone/email)
+    # — keep whatever the file already holds for the clerk's party table.
     if facts["contact"]:
         meta["contact"] = facts["contact"]
-    else:
-        meta.pop("contact", None)
     if facts["court"]:
         meta["court"] = facts["court"]
     else:

@@ -46,7 +46,7 @@ async function next() {
     // The step swapped in — focus once it's rendered.
     setTimeout(() => firstBox() && firstBox().focus(), 200);
   } catch (e) {
-    setStatus(`Login failed: ${(e && e.message) || e}`, true);
+    setStatus(`登录失败：${(e && e.message) || e}`, true);
   } finally {
     busy.value = false;
   }
@@ -104,7 +104,7 @@ function maybeFinish() {
   // New user: no auto-fire — wait for region + the explicit confirm click.
   if (!region.value) {
     nudge.value = true;
-    setStatus("Now pick your region below.", false);
+    setStatus("请选择您主要使用的地区", false);
     // The region block sits right below the digits — hand the focus down so
     // the flow keeps moving instead of stalling on the keyboard.
     setTimeout(() => document.querySelector("#login-box .lopt:not(:disabled)")?.focus(), 60);
@@ -113,14 +113,14 @@ function maybeFinish() {
 
 async function verify(pickedRegion) {
   busy.value = true;
-  setStatus(pickedRegion ? "Creating your workspace…" : "Checking code…");
+  setStatus(pickedRegion ? "正在创建您的工作空间…" : "正在校验验证码…");
   try {
     const res = await window.pywebview.api.login_verify(email.value, code.value, pickedRegion);
     if (res && res.error) { wrongCode(res.error); return; }
-    showToast(`Welcome, ${res.user.name}`);
+    showToast(`欢迎，${res.user.name}`);
     bootAfterLogin();
   } catch (e) {
-    setStatus(`Login failed: ${(e && e.message) || e}`, true);
+    setStatus(`登录失败：${(e && e.message) || e}`, true);
     busy.value = false;
   }
 }
@@ -136,7 +136,7 @@ function wrongCode(msg) {
   firstBox() && firstBox().focus();
   // Provisioning errors ("couldn't set up your workspace: …") land here too —
   // keep them visible verbatim; plain wrong codes get the short form.
-  setStatus(msg && msg.includes("workspace") ? msg : "Wrong code — try again.", true);
+  setStatus(msg && msg.includes("workspace") ? msg : "验证码错误，请重试。", true);
   busy.value = false;
 }
 
@@ -153,23 +153,23 @@ function setStatus(msg, isErr) {
 
       <!-- STEP 1 · email -->
       <div v-show="step === 1">
-        <div class="ltitle">Sign in</div>
-        <input class="lin" type="email" v-model="email" placeholder="you@company.com"
+        <div class="ltitle">登录</div>
+        <input class="lin" type="email" v-model="email" placeholder="请输入邮箱地址"
                :disabled="busy" @keydown.enter="next" autofocus />
         <!-- Label stays NEXT while loading — the button's identity is "go
              forward", the spinner carries the waiting (Google's pattern). -->
         <button class="lbtn lnext" :disabled="!emailValid || busy" @click="next">
-          <span v-if="busy" class="lspin"></span>NEXT
+          <span v-if="busy" class="lspin"></span>下一步
         </button>
         <div class="lstatus" :class="{ err: statusErr }">{{ status }}</div>
       </div>
 
       <!-- STEP 2 · code -->
       <div v-show="step === 2">
-        <a class="lback" @click="back">← Back</a>
-        <div class="ltitle">Enter code</div>
+        <a class="lback" @click="back">← 返回</a>
+        <div class="ltitle">输入验证码</div>
         <div class="lsent">
-          Sent to <b>{{ email }}</b> · <a class="llink" @click="next">send again</a>
+          验证码已发送至 <b>{{ email }}</b> · <a class="llink" @click="next">重新发送</a>
         </div>
 
         <!-- Six boxes square and flush:
@@ -188,19 +188,19 @@ function setStatus(msg, isErr) {
              Below the code so the verify instinct isn't interrupted; it
              lights up as the step after the digits are done. -->
         <div v-if="isNew" class="lregion" :class="{ nudge }">
-          <div class="lhint">Where will you mostly work?
-            <span class="lwarn">Can't be changed later.</span></div>
+          <div class="lhint">您主要在哪个地区使用？
+            <span class="lwarn">选定后不可更改。</span></div>
           <div class="lregion-row">
             <button class="lopt" :class="{ on: region === 'intl' }" :disabled="busy"
-                    @click="pick('intl')">International</button>
+                    @click="pick('intl')">国际版</button>
             <button class="lopt" :class="{ on: region === 'cn' }" :disabled="busy"
-                    @click="pick('cn')">中国大陆 · Mainland China</button>
+                    @click="pick('cn')">中国大陆</button>
           </div>
         </div>
 
         <!-- New users only: explicit final click (see trigger matrix above) -->
         <button v-if="isNew" class="lbtn" :disabled="!confirmReady" @click="finish">
-          {{ busy && region ? "SETTING UP…" : "SET UP WORKSPACE" }}
+          {{ busy && region ? "正在创建…" : "创建工作空间" }}
         </button>
 
         <div class="lstatus" :class="{ err: statusErr }">{{ status }}</div>
@@ -210,9 +210,7 @@ function setStatus(msg, isErr) {
            The two anchors are deliberately inert — no external legal
            pages exist yet (no dead links). -->
       <div class="llegal">
-        By signing in you agree to the
-        <a>Terms of Service</a>
-        and <a>Privacy Policy</a>.
+        登录即表示您同意《服务条款》和《隐私政策》。
       </div>
     </div>
   </div>

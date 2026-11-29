@@ -19,7 +19,7 @@ function confirmDelete() {
   pendingDelete.value = null;
   if (id) {
     deleteConv(id);
-    showToast("Conversation deleted");
+    showToast("对话已删除");
   }
 }
 
@@ -68,14 +68,14 @@ onUnmounted(() => {
 <template>
   <div id="chat-history">
     <div class="panel-header">
-      <span>History</span>
+      <span>历史</span>
       <button class="x-btn" @click="close()">✕</button>
     </div>
     <div v-for="c in store.chat.convs" :key="c.id" class="hist-row" @click="openConvTab(c.id)">
       <span class="hw">{{ when(c.updated) }}</span>
       <span class="ht">{{ c.title }}</span>
       <span class="del-slot">
-        <button class="del-btn" data-tip="Delete" @click="askDelete($event, c.id)">
+        <button class="del-btn" data-tip="删除" @click="askDelete($event, c.id)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
         </button>
       </span>
@@ -87,11 +87,11 @@ onUnmounted(() => {
     <!-- Inline confirm dialog — same visual language as NewClientModal -->
     <div v-if="pendingDelete" id="confirm-overlay" @click="cancelDelete">
       <div id="confirm-box" @click.stop>
-        <div class="cf-head"><span>Delete Conversation</span></div>
-        <div class="cf-body">This cannot be undone. The conversation and all its messages will be permanently removed.</div>
+        <div class="cf-head"><span>删除对话</span></div>
+        <div class="cf-body">此操作不可撤销。该对话及其全部消息将被永久删除。</div>
         <div class="cf-foot">
-          <button class="btn-sm" @click="cancelDelete">Cancel</button>
-          <button class="btn-sm danger" @click="confirmDelete">Delete</button>
+          <button class="btn-sm" @click="cancelDelete">取消</button>
+          <button class="btn-sm danger" @click="confirmDelete">删除</button>
         </div>
       </div>
     </div>

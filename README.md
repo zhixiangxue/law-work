@@ -12,13 +12,14 @@ operator can inspect the backing stores without leaving the app.
 uv sync                        # create .venv + install Python deps from uv.lock
 npm install --prefix frontend  # install frontend deps
 cp .env.example .env           # then fill in the real service endpoints
-./launch.sh                    # one command: Vite + the app, cleaned up together
+./launch.sh                    # one command: auth service + Vite + the app
 ```
 
-`./launch.sh` starts the Vite dev server in the background, waits until it's
-actually serving, then launches the app in the foreground. Closing the window
-(or Ctrl+C) tears Vite down too — no orphaned dev servers, no juggling two
-terminals.
+`./launch.sh` starts the auth service and the Vite dev server in the
+background, waits until both are actually serving, then launches the app in
+the foreground. Login codes print as a banner in that same terminal (console
+mailer — no real email in dev). Closing the window (or Ctrl+C) tears both
+down too — no orphaned dev servers, no juggling multiple terminals.
 
 ### Run modes
 

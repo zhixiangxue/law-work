@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { store, openClient, openNewClient, openClientListCtx, refreshWorkspace, CLIENT_MIME, showToast } from "../store.js";
+import { zhCaseType, zhStageLbl } from "../utils.js";
 
 const blockedDrop = ref(false);
 const refreshing = ref(false);
@@ -38,7 +39,7 @@ function onDrop(e) {
   e.preventDefault();
   e.stopPropagation();
   blockedDrop.value = false;
-  showToast("Open a case first, then drop files into its folders");
+  showToast("请先打开一个案件，再将文件拖入其文件夹");
 }
 
 // A case row drags as a whole folder: CLIENT_MIME carries the identity for
@@ -53,14 +54,14 @@ function dragClient(e, c) {
 <template>
   <div class="wrap">
     <div class="panel-header">
-      Cases
+      案件
       <span class="icons">
-        <span class="hic" data-tip="New case" @click="openNewClient()">
+        <span class="hic" data-tip="新建案件" @click="openNewClient()">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M12 5v14M5 12h14"/>
           </svg>
         </span>
-        <span class="hic" :class="{ spinning: refreshing }" data-tip="Refresh" @click="onRefresh()">
+        <span class="hic" :class="{ spinning: refreshing }" data-tip="刷新" @click="onRefresh()">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -76,14 +77,14 @@ function dragClient(e, c) {
       <div v-if="!store.clients.length && !store.closed.length" class="empty">
         <div class="e-icon">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="8.5" cy="7" r="4"/>
-            <path d="M20 8v6M23 11h-6"/>
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            <line x1="12" y1="11" x2="12" y2="17"/>
+            <line x1="9" y1="14" x2="15" y2="14"/>
           </svg>
         </div>
-        <div class="e-title">No cases yet</div>
-        <div class="e-sub">Start your book — create a case, then drop documents into that case's folders.</div>
-        <button class="e-btn" @click="openNewClient()">New case →</button>
+        <div class="e-title">还没有案件</div>
+        <div class="e-sub">开始建立您的案件库 — 创建案件后，将文件拖入案件文件夹。</div>
+        <button class="e-btn" @click="openNewClient()">新建案件 →</button>
       </div>
       <div v-for="c in store.clients.concat(store.closed)" :key="c.id"
            class="client-row" :class="{ selected: store.client && store.client.id === c.id }"
@@ -91,10 +92,10 @@ function dragClient(e, c) {
            @click="openClient(c.id)"
            @contextmenu.prevent.stop="openClientListCtx($event, c.id)">
         <div class="cname">{{ c.name }}<span class="when">{{ c.touched }}</span></div>
-        <div class="cpurpose">{{ c.type }} · <span class="amt">{{ c.amount }}</span></div>
+        <div class="cpurpose">{{ zhCaseType(c.type) }} · <span class="amt">{{ c.amount }}</span></div>
         <div class="cmeta">
-          <span class="stage" :class="c.stage">{{ c.stageLbl }}</span>
-          <span v-if="c.missing" class="miss">{{ c.missing }} missing</span>
+          <span class="stage" :class="c.stage">{{ zhStageLbl(c) }}</span>
+          <span v-if="c.missing" class="miss">{{ c.missing }} 缺失</span>
         </div>
       </div>
     </div>
@@ -109,7 +110,7 @@ function dragClient(e, c) {
 #side-clients { flex: 1; overflow-y: auto; display: flex; flex-direction: column; position: relative; }
 #side-clients.blocked-drop { outline: 1px dashed var(--red); outline-offset: -6px; }
 #side-clients.blocked-drop::after {
-  content: "Open a case first, then drop files into its folders";
+  content: "请先打开一个案件，再将文件拖入其文件夹";
   position: absolute; inset: 8px; z-index: 5; pointer-events: none;
   display: flex; align-items: center; justify-content: center; text-align: center;
   padding: 18px; background: color-mix(in srgb, var(--tint-red) 82%, transparent);

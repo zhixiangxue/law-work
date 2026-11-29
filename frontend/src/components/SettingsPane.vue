@@ -63,37 +63,37 @@ onMounted(() => {
       </div>
       <div class="settings-nav-item" :class="{ active: active === 'embedding' }" @click="selectSection('embedding')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
-        <span>Embedding</span>
+        <span>向量化</span>
       </div>
       <div class="settings-nav-item" :class="{ active: active === 'memory' }" @click="selectSection('memory')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        <span>Memory</span>
+        <span>记忆</span>
       </div>
       <div class="settings-nav-item" :class="{ active: active === 'knowledge' }" @click="selectSection('knowledge')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Knowledge</span>
+        <span>知识库</span>
       </div>
       <div class="settings-nav-item" :class="{ active: active === 'voice' }" @click="selectSection('voice')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        <span>Voice</span>
+        <span>语音</span>
       </div>
       <div class="settings-nav-item" :class="{ active: active === 'connectors' }" @click="selectSection('connectors')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <span>Connectors</span>
+        <span>连接器</span>
       </div>
       <div class="settings-nav-item" :class="{ active: active === 'agents' }" @click="selectSection('agents')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-        <span>Assistant Rules</span>
+        <span>助手规则</span>
       </div>
       <div class="settings-nav-item" :class="{ active: active === 'privacy' }" @click="selectSection('privacy')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>Privacy</span>
+        <span>隐私</span>
       </div>
       <!-- Build stamp pinned to the rail's bottom-left — quiet metadata,
            out of the way of the functional chips in the status bar. Update
            news never surfaces here; the TopBar pill owns that. -->
       <div v-if="appVersion" class="settings-version"
-           data-tip="App build version — also in runtime.log and the exe properties"
+           data-tip="应用构建版本 — 也记录在 runtime.log 和可执行文件属性中"
       >v{{ appVersion }}</div>
     </nav>
 

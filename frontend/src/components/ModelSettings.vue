@@ -121,7 +121,7 @@ function addCustom() {
 }
 
 function save() {
-  if (!selected.value.length) { setError("Pick at least one model"); return; }
+  if (!selected.value.length) { setError("请至少选择一个模型"); return; }
   clearError();
   const provider = form.provider;
   saveProvider({
@@ -139,17 +139,17 @@ function check(p) {
   checks[p.provider] = { state: "checking" };
   checkProvider(p.provider).then(res => {
     checks[p.provider] = res.ok
-      ? { state: "ok", note: res.note || `answered as ${res.model}` }
-      : { state: "fail", note: res.reason || "check failed" };
+      ? { state: "ok", note: res.note || `应答模型 ${res.model}` }
+      : { state: "fail", note: res.reason || "检查失败" };
     if (!res.ok && res.detail) console.warn(`[models] ${p.provider}: ${res.detail}`);
   });
 }
 
 function askRemoveProvider(p) {
   // The only irreversible button on this pane: the key goes with the provider
-  askThen(`Remove ${providerLabel(p.provider)}?`,
-          `Its API key is deleted from settings.yaml. You'll have to paste it again to come back.`,
-          "Remove provider", () => removeProvider(p.provider));
+  askThen(`移除 ${providerLabel(p.provider)}？`,
+          `其 API 密钥将从 settings.yaml 删除。重新使用时需再次粘贴。`,
+          "移除提供商", () => removeProvider(p.provider));
 }
 
 /* A live check this session wins; otherwise fall back to what's stored in the
@@ -157,28 +157,28 @@ function askRemoveProvider(p) {
    2h ago" is a fact about the past, not a promise the network is up right now. */
 function relTime(ts) {
   const s = Math.max(0, Math.floor(Date.now() / 1000 - ts));
-  if (s < 60) return "just now";
+  if (s < 60) return "刚刚";
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ago`;
+  if (m < 60) return `${m} 分钟前`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  if (h < 24) return `${h} 小时前`;
+  return `${Math.floor(h / 24)} 天前`;
 }
 
 function statusOf(p) {
   const live = checks[p.provider];
   if (live) {
-    if (live.state === "checking") return { cls: "unk", label: "● CHECKING…", note: "" };
-    if (live.state === "ok") return { cls: "ok", label: "● CONNECTED", note: live.note || "just now" };
-    return { cls: "err", label: "● FAILED", note: live.note || "" };
+    if (live.state === "checking") return { cls: "unk", label: "● 检查中…", note: "" };
+    if (live.state === "ok") return { cls: "ok", label: "● 已连接", note: live.note || "刚刚" };
+    return { cls: "err", label: "● 失败", note: live.note || "" };
   }
   const lc = p.last_check;
   if (lc) {
     return lc.ok
-      ? { cls: "ok", label: "● CONNECTED", note: `checked ${relTime(lc.at)}` }
-      : { cls: "err", label: "● FAILED", note: `${lc.note || "check failed"} · ${relTime(lc.at)}` };
+      ? { cls: "ok", label: "● 已连接", note: `检查于 ${relTime(lc.at)}` }
+      : { cls: "err", label: "● 失败", note: `${lc.note || "检查失败"} · ${relTime(lc.at)}` };
   }
-  return { cls: "unk", label: "● UNCHECKED", note: "" };
+  return { cls: "unk", label: "● 未检查", note: "" };
 }
 </script>
 
@@ -186,11 +186,11 @@ function statusOf(p) {
   <div id="doc-area">
     <div class="md-doc">
       <h1>LLM
-        <button class="btn-sm primary" style="margin-left:auto" @click="openAdd()">Add Provider</button>
+        <button class="btn-sm primary" style="margin-left:auto" @click="openAdd()">添加提供商</button>
       </h1>
       <p class="path-line">
-        Your API keys are kept on this computer only — never uploaded or synced.
-        <a @click="revealModelsFile()">show file</a>
+        您的 API 密钥仅保存在本机 — 不会被上传或同步。
+        <a @click="revealModelsFile()">查看文件</a>
       </p>
 
       <!-- Add / Edit: one form, because the fields are the same either way.
@@ -198,7 +198,7 @@ function statusOf(p) {
            different entry in the file, not a rename. -->
       <div v-if="form.open" class="add-form">
         <div>
-          <label>Provider</label>
+          <label>提供商</label>
           <div v-if="form.editing" class="locked">{{ providerLabel(form.provider) }}</div>
           <div v-else class="dd">
             <button class="dd-btn" @click="toggleDd('provider', $event)">
@@ -211,46 +211,45 @@ function statusOf(p) {
           </div>
         </div>
         <div>
-          <label>Base URL</label>
-          <input v-model="form.base_url" :placeholder="entry ? entry.url : 'provider default'">
+          <label>接口地址</label>
+          <input v-model="form.base_url" :placeholder="entry ? entry.url : '提供商默认'">
         </div>
         <div class="full">
-          <label>Models</label>
+          <label>模型</label>
           <!-- Just the models this provider offers — click to pick, click to
                drop. The typed field below is only for a name not in the list. -->
           <div class="chips">
             <button v-for="m in chips" :key="m" type="button"
                     class="chip" :class="{ on: selected.includes(m) }"
                     @click="toggleModel(m)">{{ m }}</button>
-            <span v-if="!chips.length" class="chips-empty">No preset models — add one below.</span>
+            <span v-if="!chips.length" class="chips-empty">无预设模型 — 请在下方添加。</span>
           </div>
           <div class="chip-add">
             <input v-model="custom" @keydown.enter.prevent="addCustom()"
-                   placeholder="another model name">
-            <button class="btn-sm" type="button" @click="addCustom()">Add</button>
+                   placeholder="其他模型名称">
+            <button class="btn-sm" type="button" @click="addCustom()">添加</button>
           </div>
         </div>
         <div class="full">
-          <label>API Key</label>
+          <label>API 密钥</label>
           <input v-model="form.api_key" type="password"
-                 :placeholder="form.editing ? 'leave empty to keep the current key' : 'sk-…'">
+                 :placeholder="form.editing ? '留空则保留当前密钥' : 'sk-…'">
         </div>
         <!-- Save errors: quiet red text, dismissable, gone after 30s — enough
              to notice and read without shouting like a boxed alert. -->
         <p v-if="form.error" class="form-err full">
           {{ form.error }}
-          <button type="button" class="x" @click="clearError()">dismiss</button>
+          <button type="button" class="x" @click="clearError()">关闭</button>
         </p>
         <div class="apply-row full">
-          <button class="btn-sm primary" @click="save()">Save</button>
-          <button class="btn-sm" @click="form.open = false">Cancel</button>
+          <button class="btn-sm primary" @click="save()">保存</button>
+          <button class="btn-sm" @click="form.open = false">取消</button>
         </div>
       </div>
 
-      <h2>Providers</h2>
+      <h2>提供商</h2>
       <div v-if="!store.providers.length" class="empty">
-        Nothing configured yet. Add a provider and its models become available in
-        the chat panel's model picker.
+        尚未配置。添加提供商后，其模型将出现在聊天面板的模型选择器中。
       </div>
       <div v-for="p in store.providers" :key="p.provider" class="prov"
            :class="{ editing: form.open && form.editing && form.provider === p.provider }">
@@ -261,24 +260,24 @@ function statusOf(p) {
           <span class="pactions">
             <button class="btn-sm menu-trigger" @click.stop="toggleMenu(p.provider, $event)">⋮</button>
             <div v-show="menuOpen === p.provider" class="dd-menu pactions-menu">
-              <div class="dd-item" @click="doAction('check', p)">Check</div>
-              <div class="dd-item" @click="doAction('edit', p)">Edit</div>
-              <div class="dd-item danger" @click="doAction('remove', p)">Remove</div>
+              <div class="dd-item" @click="doAction('check', p)">检查</div>
+              <div class="dd-item" @click="doAction('edit', p)">编辑</div>
+              <div class="dd-item danger" @click="doAction('remove', p)">移除</div>
             </div>
           </span>
         </div>
         <div class="prov-body">
           <div class="pkey">
-            {{ p.key_hint || "no key set" }}
-            <span class="url">{{ p.base_url || "provider default endpoint" }}</span>
+            {{ p.key_hint || "未设置密钥" }}
+            <span class="url">{{ p.base_url || "提供商默认端点" }}</span>
           </div>
           <!-- Models sit inline, not one fat row each — a trash icon fades in
                on hover, the only thing you can do to a model here. -->
           <div class="models-inline">
-            <span v-if="!p.models.length" class="mtag-none">no models — Edit to add one</span>
+            <span v-if="!p.models.length" class="mtag-none">无模型 — 点击编辑添加</span>
             <span v-for="m in p.models" :key="m" class="mtag">
               {{ m }}
-              <button class="mtag-del" title="Remove model" @click="removeModel(p.provider, m)">
+              <button class="mtag-del" title="移除模型" @click="removeModel(p.provider, m)">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>

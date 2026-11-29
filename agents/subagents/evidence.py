@@ -23,5 +23,8 @@ Return a concise summary with:
 - Gaps where the current file is missing a key piece of evidence
 
 Do not dump raw JSON output — group by category and explain why each
-piece of evidence matters."""
+piece of evidence matters.
+
+Respond in Simplified Chinese — this product serves Chinese law firms. Keep
+case names, file names, and proper nouns verbatim."""
     TIMEOUT_SECS = 120

@@ -50,7 +50,7 @@ function unitIcon(t) {
   return t ? "" : "none";
 }
 function unitTip(t) {
-  return t || "no unit_type in payload";
+  return t || "payload 中没有 unit_type";
 }
 
 /* Inline expansion — click the text cell to unfold the unit's full content
@@ -79,8 +79,8 @@ function onGridScroll() {
 const moreLabel = computed(() => {
   if (!kb.value.points.length) return "";
   return kb.value.pointsEnd
-    ? `latest ${kb.value.points.length} units · newest first`
-    : `loaded ${kb.value.points.length} units · newest first`;
+    ? `最新 ${kb.value.points.length} 条 · 从新到旧`
+    : `已加载 ${kb.value.points.length} 条 · 从新到旧`;
 });
 
 /* Pane degraded to a friendly board: not configured / unreachable / empty
@@ -121,15 +121,15 @@ onMounted(() => {
     <KbUpgrade v-if="!kbOn" />
     <div v-else class="pane">
       <div v-if="ragError" class="fallback">
-        <div class="fb-t">Document Index is unavailable</div>
-        <div class="fb-m">{{ ragError }}. Try the refresh button, or sign out and back in if this persists.</div>
+        <div class="fb-t">文档索引不可用</div>
+        <div class="fb-m">{{ ragError }}。请尝试刷新按钮；若持续出现，请退出后重新登录。</div>
       </div>
       <template v-else>
         <div class="tbar">
           <span v-if="vectorChip" class="tag">{{ vectorChip }}</span>
           <span class="grow"></span>
-          <span class="tag ro">read-only</span>
-          <button class="refresh" :class="{ spinning: spin }" title="Refresh" @click="refresh">
+          <span class="tag ro">只读</span>
+          <button class="refresh" :class="{ spinning: spin }" title="刷新" @click="refresh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
         </div>
@@ -138,14 +138,14 @@ onMounted(() => {
              quiet "loading…" caption nobody noticed. -->
         <div v-if="kb.loadingPoints && !kb.points.length" class="pane-load">
           <div class="fb-spin"></div>
-          <div class="pl-label">Loading document index…</div>
+          <div class="pl-label">正在加载文档索引…</div>
         </div>
         <div v-else ref="gridWrap" class="grid-wrap" @scroll="onGridScroll">
           <table class="grid">
             <thead><tr>
               <th style="width: 38px"></th>
-              <th style="width: 27%">document</th>
-              <th>text</th>
+              <th style="width: 27%">文档</th>
+              <th>文本</th>
             </tr></thead>
             <tbody>
               <tr v-for="p in kb.points" :key="p.id">
@@ -173,7 +173,7 @@ onMounted(() => {
                   <!-- Peek: full unit content unfolded in place; the only fold
                        control is the minimize button — clicks inside never collapse -->
                   <div v-if="pl(p).text && expanded === p.id" class="full-wrap">
-                    <button class="fold" title="Fold" @click.stop="toggleExpand(p)">
+                    <button class="fold" title="收起" @click.stop="toggleExpand(p)">
                       <!-- Minimize (inward arrows) — the expand/shrink pair's
                            shrink half, reads as "fold this back down" -->
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -188,7 +188,7 @@ onMounted(() => {
             <!-- Next page on its way: quiet ring in the footer instead of
                  a dead caption; the settled label names the window -->
             <template v-if="kb.loadingPoints && kb.points.length">
-              <span class="more-spin"></span> loading more…
+              <span class="more-spin"></span> 加载更多…
             </template>
             <template v-else>{{ moreLabel }}</template>
           </div>

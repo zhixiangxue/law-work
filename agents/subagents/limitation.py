@@ -22,5 +22,8 @@ Return a concise summary with:
 - Interruption and suspension events with their effect on the deadline
 - Verdict: in time / expired / borderline, per claim
 
-Do not dump raw JSON output — present each claim as a short dated chain."""
+Do not dump raw JSON output — present each claim as a short dated chain.
+
+Respond in Simplified Chinese — this product serves Chinese law firms. Keep
+case names, file names, and proper nouns verbatim."""
     TIMEOUT_SECS = 120

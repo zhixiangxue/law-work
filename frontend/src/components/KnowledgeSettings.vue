@@ -88,9 +88,9 @@ const idInput = ref(null);
 async function addShared() {
   const kbId = newId.value.trim().toLowerCase();
   if (!kbId || checking.value || busy.value) return;
-  if (!ID_RE.test(kbId)) { formErr.value = "A knowledge base ID is 16 hex characters"; return; }
-  if (kbId === myId.value) { formErr.value = "That's your own knowledge base"; return; }
-  if (store.kb.shared.some(s => s.id === kbId)) { formErr.value = "Already added"; return; }
+  if (!ID_RE.test(kbId)) { formErr.value = "知识库 ID 为 16 位十六进制字符"; return; }
+  if (kbId === myId.value) { formErr.value = "这是您自己的知识库"; return; }
+  if (store.kb.shared.some(s => s.id === kbId)) { formErr.value = "已添加过"; return; }
   formErr.value = "";
 
   // The dataset/graph behind the ID must exist (and hold something) before
@@ -101,20 +101,20 @@ async function addShared() {
   try { res = await checkSharedKB(kbId); }
   finally { checking.value = false; }
   if (!res || res.error) {
-    formErr.value = (res && res.error) || "Could not reach the knowledge service";
+    formErr.value = (res && res.error) || "无法连接知识服务";
     return;
   }
   const ragHas = res.rag_exists && res.rag_docs > 0;
   const kgHas = res.kg_exists && res.kg_nodes > 0;
   if (!ragHas && !kgHas) {
     formErr.value = (res.rag_exists || res.kg_exists)
-      ? "This knowledge base is empty — nothing to share yet."
-      : "No knowledge base found for that ID.";
+      ? "该知识库为空 — 暂无内容可共享。"
+      : "未找到该 ID 对应的知识库。";
     return;
   }
 
   store.kb.shared.push({ id: kbId, enabled: true });
-  commit("Knowledge base added");
+  commit("已添加知识库");
   closeAdd();
 }
 
@@ -123,11 +123,11 @@ async function addShared() {
 function togglePersonal() {
   if (!kbOn.value) {
     // The toggle still answers on Free — silent dead controls feel broken.
-    showToast("Personal knowledge is a Pro feature — redeem a code on the Plan page");
+    showToast("个人知识库是专业版功能 — 请在套餐页兑换激活码");
     return;
   }
   store.kb.personal = !store.kb.personal;
-  commit(store.kb.personal ? "Personal knowledge on" : "Personal knowledge off");
+  commit(store.kb.personal ? "已开启个人知识库" : "已关闭个人知识库");
 }
 
 function toggleShared(i) {
@@ -139,7 +139,7 @@ function toggleShared(i) {
 // knowledge base itself is untouched, and re-adding is one click.
 function removeShared(i) {
   store.kb.shared.splice(i, 1);
-  commit("Knowledge base removed");
+  commit("已移除知识库");
 }
 </script>
 
@@ -147,28 +147,27 @@ function removeShared(i) {
   <div class="kb-page">
     <div class="kb-col">
       <h1 class="kb-title">
-        Knowledge
-        <button class="btn-sm primary kb-add" @click="openAdd()">Add</button>
+        知识库
+        <button class="btn-sm primary kb-add" @click="openAdd()">添加</button>
       </h1>
       <p class="kb-intro">
-        Which knowledge bases the agent searches when you ask about
-        practice guides and precedents. A colleague's base is read-only — ask them
-        for their knowledge base ID (shown on their own Knowledge page) and
-        add it here.
+        当您询问法规和判例时，助手会搜索这些知识库。同事的知识库是
+        只读的 — 请对方提供其知识库 ID（显示在他们自己的知识库页面），
+        然后添加到这里。
       </p>
 
       <!-- Add form unfolds under the title, LLM-tab style -->
       <div v-if="formOpen" class="kb-form">
-        <label>Colleague's knowledge base ID</label>
+        <label>同事的知识库 ID</label>
         <input ref="idInput" v-model="newId" type="text"
-               placeholder="e.g. 3f9a2b1c4d5e6f70" spellcheck="false"
+               placeholder="例如 3f9a2b1c4d5e6f70" spellcheck="false"
                :disabled="busy || checking" @keydown.enter="addShared" @keydown.esc="closeAdd" />
         <p v-if="formErr" class="kb-err">{{ formErr }}</p>
         <div class="kb-form-row">
           <button class="btn-sm primary" :disabled="busy || checking || !newId.trim()" @click="addShared">
-            {{ checking ? "Checking…" : "Add" }}
+            {{ checking ? "检查中…" : "添加" }}
           </button>
-          <button class="btn-sm" :disabled="busy || checking" @click="closeAdd">Cancel</button>
+          <button class="btn-sm" :disabled="busy || checking" @click="closeAdd">取消</button>
         </div>
       </div>
 
@@ -179,11 +178,11 @@ function removeShared(i) {
         <div class="kb-info">
           <div class="kb-name">
             <span class="kb-ico" v-html="SVG_USER"></span>
-            <span class="kb-txt">Personal knowledge</span>
+            <span class="kb-txt">个人知识库</span>
           </div>
           <div class="kb-desc">
-            Built from the documents in your workspace.
-            <span v-if="!kbOn" class="kb-pro">Part of the Pro plan.</span>
+            由您工作空间中的文档构建。
+            <span v-if="!kbOn" class="kb-pro">专业版功能。</span>
           </div>
         </div>
         <label class="toggle" :class="{ on: store.kb.personal }" @click="togglePersonal">
@@ -196,14 +195,14 @@ function removeShared(i) {
              Hidden on Free: nothing has been indexed, so there is no data
              behind the ID to share. -->
         <div v-if="kbOn && myId" class="kb-id-row">
-          <span class="kb-id-label">Your knowledge base ID</span>
+          <span class="kb-id-label">您的知识库 ID</span>
           <code class="kb-id-value">{{ myId }}</code>
-          <button class="kb-copy" :class="{ done: copied }" title="Copy ID" @click="copyId">
+          <button class="kb-copy" :class="{ done: copied }" title="复制 ID" @click="copyId">
             <svg v-if="copied" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 6L9 17l-5-5"/>
             </svg>
-            <template v-else>Copy</template>
+            <template v-else>复制</template>
           </button>
         </div>
       </div>
@@ -215,17 +214,16 @@ function removeShared(i) {
             <span class="kb-ico" v-html="SVG_USERS"></span>
             <span class="kb-txt">{{ s.id }}</span>
           </div>
-          <div class="kb-desc">Shared with you · read-only</div>
+          <div class="kb-desc">同事共享给您 · 只读</div>
         </div>
         <label class="toggle" :class="{ on: s.enabled }" @click="toggleShared(i)">
           <span class="slider"></span>
         </label>
-        <button class="kb-del" :disabled="busy" title="Remove" @click="removeShared(i)" v-html="SVG_TRASH"></button>
+        <button class="kb-del" :disabled="busy" title="移除" @click="removeShared(i)" v-html="SVG_TRASH"></button>
       </div>
 
       <div v-if="!store.kb.shared.length" class="kb-empty">
-        No shared knowledge bases yet. Use Add to mount a colleague's base
-        with their knowledge base ID.
+        还没有共享知识库。点击“添加”，输入同事的知识库 ID 即可挂载。
       </div>
     </div>
   </div>

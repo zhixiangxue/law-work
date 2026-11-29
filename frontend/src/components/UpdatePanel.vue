@@ -20,7 +20,7 @@ function fmtSize(n) {
 function call(method) {
   if (!window.pywebview?.api?.[method]) return;
   window.pywebview.api[method]().then(s => s && setUpdateState(s)).catch(e => {
-    showToast(`Update: ${(e && e.message) || e}`);
+    showToast(`更新：${(e && e.message) || e}`);
   });
 }
 
@@ -47,8 +47,8 @@ function overlayClick(e) {
   <div id="upd-overlay" v-show="store.updatePanelOpen" @click="overlayClick">
     <div id="upd">
       <div class="u-head">
-        <span>Software Update</span>
-        <span class="u-close" data-tip="Close" @click="closeUpdatePanel()">
+        <span>软件更新</span>
+        <span class="u-close" data-tip="关闭" @click="closeUpdatePanel()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.6" stroke-linecap="round">
             <path d="M6 6l12 12M18 6L6 18"/>
@@ -59,43 +59,42 @@ function overlayClick(e) {
       <div class="u-body">
         <!-- Up to date — the panel doubles as the manual check surface -->
         <template v-if="u.state === 'idle'">
-          <div class="u-title">You're up to date</div>
-          <div class="u-sub">Law Work v{{ u.current || "…" }} is the latest build.</div>
+          <div class="u-title">您已是最新版本</div>
+          <div class="u-sub">Law Work v{{ u.current || "…" }} 已是最新构建。</div>
         </template>
 
         <!-- New build discovered -->
         <template v-else-if="u.state === 'available'">
-          <div class="u-title">Version {{ u.version }} is available</div>
-          <div class="u-sub" v-if="u.size">{{ fmtSize(u.size) }} download ·
-            the app keeps working while it downloads</div>
+          <div class="u-title">发现新版本 {{ u.version }}</div>
+          <div class="u-sub" v-if="u.size">{{ fmtSize(u.size) }} 下载量 ·
+            下载期间应用可继续使用</div>
           <div class="u-notes" v-if="u.notes">{{ u.notes }}</div>
         </template>
 
         <!-- Background download, live progress -->
         <template v-else-if="u.state === 'downloading'">
-          <div class="u-title">Downloading v{{ u.version }}…</div>
+          <div class="u-title">正在下载 v{{ u.version }}…</div>
           <div class="u-bar"><div class="u-fill" :style="{ width: (u.progress || 0) + '%' }"></div></div>
-          <div class="u-sub">{{ Math.floor(u.progress || 0) }}% — safe to close this panel</div>
+          <div class="u-sub">{{ Math.floor(u.progress || 0) }}% — 关闭此面板不会中断下载</div>
         </template>
 
         <!-- Downloaded + verified, waiting for the user's word -->
         <template v-else-if="u.state === 'ready'">
-          <div class="u-title">Version {{ u.version }} is ready</div>
-          <div class="u-sub">Installing restarts the app — your work is saved
-            automatically before it closes.</div>
+          <div class="u-title">版本 {{ u.version }} 已就绪</div>
+          <div class="u-sub">安装将重启应用 — 关闭前您的工作会自动保存。</div>
           <div class="u-notes" v-if="u.notes">{{ u.notes }}</div>
         </template>
 
         <template v-else-if="u.state === 'installing'">
-          <div class="u-title">Installing…</div>
-          <div class="u-sub">The app closes in a moment and reopens as
-            v{{ u.version }}. If it doesn't, reopen the app by hand.</div>
+          <div class="u-title">正在安装…</div>
+          <div class="u-sub">应用即将关闭并以 v{{ u.version }} 重新打开。
+            若未自动打开，请手动重新启动应用。</div>
         </template>
 
         <!-- Any failure keeps the release info, so retry is one click -->
         <template v-else-if="u.state === 'error'">
-          <div class="u-title err">Something needs attention</div>
-          <div class="u-sub">{{ u.error || "The update couldn't continue." }}</div>
+          <div class="u-title err">需要处理的问题</div>
+          <div class="u-sub">{{ u.error || "更新无法继续。" }}</div>
         </template>
       </div>
 
@@ -104,13 +103,13 @@ function overlayClick(e) {
           <template v-if="u.version"> → v{{ u.version }}</template></span>
         <span class="grow"></span>
         <button class="btn-sm" @click="closeUpdatePanel()">
-          {{ u.state === 'downloading' ? 'Hide' : 'Close' }}</button>
-        <button class="btn-sm" v-if="u.state === 'idle'" @click="check">Check now</button>
-        <button class="btn-sm" v-if="u.state === 'available'" @click="download">Download</button>
-        <button class="btn-sm" v-if="u.state === 'downloading'" @click="cancel">Cancel</button>
-        <button class="btn-sm primary" v-if="u.state === 'ready'" @click="install">Install now</button>
-        <button class="btn-sm primary" v-if="u.state === 'error' && u.version" @click="download">Retry</button>
-        <button class="btn-sm" v-if="u.state === 'error' && !u.version" @click="check">Check now</button>
+          {{ u.state === 'downloading' ? '隐藏' : '关闭' }}</button>
+        <button class="btn-sm" v-if="u.state === 'idle'" @click="check">立即检查</button>
+        <button class="btn-sm" v-if="u.state === 'available'" @click="download">下载</button>
+        <button class="btn-sm" v-if="u.state === 'downloading'" @click="cancel">取消</button>
+        <button class="btn-sm primary" v-if="u.state === 'ready'" @click="install">立即安装</button>
+        <button class="btn-sm primary" v-if="u.state === 'error' && u.version" @click="download">重试</button>
+        <button class="btn-sm" v-if="u.state === 'error' && !u.version" @click="check">立即检查</button>
       </div>
     </div>
   </div>

@@ -25,7 +25,7 @@ function overlayClick(e) {
       <div class="a-head">{{ store.ask.title }}</div>
       <div class="a-body">{{ store.ask.body }}</div>
       <div class="a-foot">
-        <button class="btn-sm" @click="closeAsk()">Cancel</button>
+        <button class="btn-sm" @click="closeAsk()">取消</button>
         <button class="btn-sm danger" @click="askOk()">{{ store.ask.label }}</button>
       </div>
     </div>

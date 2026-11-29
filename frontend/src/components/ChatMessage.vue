@@ -52,7 +52,7 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   if (!m) return defaultLinkOpen(tokens, idx, options, env, self);
   const [, docId, page] = m;
   tokens[idx].attrJoin("class", "cite-badge");
-  tokens[idx].attrSet("title", `Open ${citationFileName(docId)} page ${page}`);
+  tokens[idx].attrSet("title", `打开 ${citationFileName(docId)} 第 ${page} 页`);
   return defaultLinkOpen(tokens, idx, options, env, self)
     + `<span class="cite-file">${escapeHtml(citationFileName(docId))}</span>`
     + `<span class="cite-page">P.${escapeHtml(page)}</span>`;
@@ -145,14 +145,14 @@ function toggleTool(part) { part._open = !part._open; }
    officer, not a developer. Common keys get business names; the rest are
    humanized (start_page → "start page"). */
 const ARG_LABELS = {
-  path: "File", src: "From", dst: "To", source: "Document",
-  question: "Question", query: "Query", request: "Request",
-  pattern: "Pattern", section: "Section", doc_ids: "Documents",
-  old_text: "Old text", new_text: "New text", content: "Content",
-  offset: "Start line", limit: "Lines", max_results: "Max results",
-  start_page: "Start page", end_page: "End page", page: "Page",
-  format: "Format", max_chars: "Max chars", commit: "Commit",
-  since: "Since", until: "Until", recursive: "Recursive",
+  path: "文件", src: "从", dst: "至", source: "文档",
+  question: "问题", query: "查询", request: "请求",
+  pattern: "模式", section: "章节", doc_ids: "文档",
+  old_text: "旧文本", new_text: "新文本", content: "内容",
+  offset: "起始行", limit: "行数", max_results: "最大结果数",
+  start_page: "起始页", end_page: "结束页", page: "页码",
+  format: "格式", max_chars: "最大字符数", commit: "提交",
+  since: "起始", until: "截止", recursive: "递归",
 };
 function argLabel(key) { return ARG_LABELS[key] || String(key).replace(/_/g, " "); }
 const ARG_VAL_CAP = 4000;
@@ -162,7 +162,7 @@ function argValue(v) {
   if (Array.isArray(v)) s = v.join(", ");
   else if (typeof v === "object") { try { s = JSON.stringify(v); } catch { s = String(v); } }
   else s = String(v);
-  return s.length > ARG_VAL_CAP ? s.slice(0, ARG_VAL_CAP) + "\n… [truncated]" : s;
+  return s.length > ARG_VAL_CAP ? s.slice(0, ARG_VAL_CAP) + "\n… [已截断]" : s;
 }
 /* Paths keep the mono face so they scan as paths; prose reads as prose. */
 function isPathLike(v) {
@@ -171,12 +171,12 @@ function isPathLike(v) {
 const RESULT_CAP = 16000;
 function resultText(part) {
   const s = String(part.result ?? "");
-  return s.length > RESULT_CAP ? s.slice(0, RESULT_CAP) + "\n… [truncated]" : s;
+  return s.length > RESULT_CAP ? s.slice(0, RESULT_CAP) + "\n… [已截断]" : s;
 }
 
 function copy() {
   navigator.clipboard && navigator.clipboard.writeText(props.msg.content || "");
-  showToast("Copied to clipboard");
+  showToast("已复制到剪贴板");
 }
 
 function onMarkdownClick(e) {
@@ -189,7 +189,7 @@ function onMarkdownClick(e) {
   const raw = href.slice("mai://".length);
   const [docId, pageRaw] = raw.split("/");
   const page = Number(pageRaw || 0) || 0;
-  if (!docId || !page) { showToast("Invalid citation link"); return; }
+  if (!docId || !page) { showToast("无效的引用链接"); return; }
   openCitation(docId, page);
 }
 
@@ -223,14 +223,14 @@ function reEdit() {
   <div class="msg" :class="[isAI ? 'ai' : 'user', { recalled: msg._recalled }]">
     <!-- Recalled placeholder: WeChat-style "You recalled a message" with re-edit -->
     <div v-if="msg._recalled" class="recalled-placeholder">
-      <span>You recalled a message</span>
-      <span class="reedit" @click="reEdit">Edit</span>
+      <span>您撤回了一条消息</span>
+      <span class="reedit" @click="reEdit">编辑</span>
     </div>
     <template v-else>
     <div class="brow">
       <!-- WeChat-style failed-send mark: the send never reached the model;
            clicking resends the same text + pills -->
-      <button v-if="msg._failed" class="fail" data-tip="Failed — click to resend"
+      <button v-if="msg._failed" class="fail" data-tip="发送失败 — 点击重发"
               @click="retrySend(convId, msg)" v-html="SVG_FAIL"></button>
       <div class="bubble">
       <template v-if="isAI && orderedParts.length">
@@ -246,7 +246,7 @@ function reEdit() {
             </div>
             <div v-if="part._open" class="tool-detail">
               <template v-if="part.arguments && Object.keys(part.arguments).length">
-                <div class="detail-head">Arguments</div>
+                <div class="detail-head">参数</div>
                 <div class="args-box">
                   <div v-for="(v, k) in part.arguments" :key="k" class="arg-row">
                     <div class="arg-key">{{ argLabel(k) }}</div>
@@ -259,10 +259,10 @@ function reEdit() {
                 <pre>{{ resultText(part) }}</pre>
               </template>
               <template v-else-if="part.status === 'error' && part.error">
-                <div class="detail-head">Error</div>
+                <div class="detail-head">错误</div>
                 <pre>{{ part.error }}</pre>
               </template>
-              <div v-else-if="part.status === 'run'" class="detail-empty">Running…</div>
+              <div v-else-if="part.status === 'run'" class="detail-empty">运行中…</div>
             </div>
           </div>
           <div v-else class="md" @click="onMarkdownClick" v-html="partHtml(part)"></div>
@@ -270,7 +270,7 @@ function reEdit() {
       </template>
       <template v-else>
         <div v-if="isAI && msg.tools && msg.tools.length" class="tool-block">
-          <div class="tool-block-head">AGENT</div>
+          <div class="tool-block-head">智能体</div>
           <div v-for="t in msg.tools" :key="t.call_id" class="tool-wrap" :class="{ open: t._open }">
             <div class="tool-step" :class="'step-' + (t.status || 'run')" @click="toggleTool(t)">
               <span class="step-dot"></span>
@@ -282,7 +282,7 @@ function reEdit() {
             </div>
             <div v-if="t._open" class="tool-detail">
               <template v-if="t.arguments && Object.keys(t.arguments).length">
-                <div class="detail-head">Arguments</div>
+                <div class="detail-head">参数</div>
                 <div class="args-box">
                   <div v-for="(v, k) in t.arguments" :key="k" class="arg-row">
                     <div class="arg-key">{{ argLabel(k) }}</div>
@@ -295,10 +295,10 @@ function reEdit() {
                 <pre>{{ resultText(t) }}</pre>
               </template>
               <template v-else-if="t.status === 'error' && t.error">
-                <div class="detail-head">Error</div>
+                <div class="detail-head">错误</div>
                 <pre>{{ t.error }}</pre>
               </template>
-              <div v-else-if="t.status === 'run'" class="detail-empty">Running…</div>
+              <div v-else-if="t.status === 'run'" class="detail-empty">运行中…</div>
             </div>
           </div>
         </div>
@@ -323,15 +323,15 @@ function reEdit() {
           <span v-else v-html="c.dir ? SVG_FOLDER : SVG_FILE"></span>{{ c.name }}
         </span>
       </div>
-      <div v-if="cancelled" class="stopped">■ stopped</div>
+      <div v-if="cancelled" class="stopped">■ 已停止</div>
       </div>
     </div>
     <div class="msg-acts">
-      <button v-if="isLastUser && !msg._streaming && !msg._failed" class="recall-btn" data-tip="Recall" @click="recall" v-html="SVG_RECALL"></button>
-      <button v-if="isAI && !msg._streaming" data-tip="Copy" @click="copy" v-html="SVG_COPY"></button>
-      <button v-if="isAI && !msg._streaming && msg.turn_id" data-tip="Branch from here"
+      <button v-if="isLastUser && !msg._streaming && !msg._failed" class="recall-btn" data-tip="撤回" @click="recall" v-html="SVG_RECALL"></button>
+      <button v-if="isAI && !msg._streaming" data-tip="复制" @click="copy" v-html="SVG_COPY"></button>
+      <button v-if="isAI && !msg._streaming && msg.turn_id" data-tip="从这里分支"
               @click="branch" v-html="SVG_BRANCH"></button>
-      <button v-if="!msg._streaming && msg.turn_id" class="del" data-tip="Delete turn"
+      <button v-if="!msg._streaming && msg.turn_id" class="del" data-tip="删除本轮"
               @click="del" v-html="SVG_TRASH"></button>
     </div>
     </template>

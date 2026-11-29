@@ -22,5 +22,8 @@ Return a concise summary with:
 - To verify (facts that must be confirmed before relying on them)
 - Readiness verdict (ready / nearly ready / not ready, with the reason)
 
-Do not dump raw JSON output — group by category and explain the reasoning."""
+Do not dump raw JSON output — group by category and explain the reasoning.
+
+Respond in Simplified Chinese — this product serves Chinese law firms. Keep
+case names, file names, and proper nouns verbatim."""
     TIMEOUT_SECS = 120

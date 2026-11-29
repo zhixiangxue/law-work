@@ -12,10 +12,10 @@ import { store, closeHist, restoreVersion } from "../store.js";
           <span class="who" :class="{ ai: r[1] === 'AI' }">{{ r[1] }}</span>
           <span class="act">{{ r[2] }}</span>
           <!-- No revision = a placeholder row (no history yet, or an error) -->
-          <button v-if="r[3]" class="btn-sm" @click="restoreVersion(r)">Restore</button>
+          <button v-if="r[3]" class="btn-sm" @click="restoreVersion(r)">恢复</button>
         </div>
       </div>
-      <div class="h-note">Every change is versioned automatically — nothing is ever lost.</div>
+      <div class="h-note">每次修改都会自动保存版本 — 内容不会丢失。</div>
     </div>
   </div>
 </template>

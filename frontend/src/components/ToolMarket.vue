@@ -13,13 +13,13 @@ import { store, installTool } from "../store.js";
          state, the same fallback idiom the doc viewer uses. -->
     <div v-if="store.skillsLoading && !store.skills.length" class="frame-fallback">
       <div class="fb-card"><div class="fb-spin"></div>
-        <div class="fb-title">Opening the Tool Market…</div>
+        <div class="fb-title">正在打开工具市场…</div>
       </div>
     </div>
     <template v-else>
       <div class="tm-head">
-        <div class="tm-title">TOOL MARKET</div>
-        <div class="tm-sub">New skills for your assistant — one click away.</div>
+        <div class="tm-title">工具市场</div>
+        <div class="tm-sub">为您的助手准备的新技能 — 一键安装。</div>
       </div>
       <div class="tm-grid">
       <div v-for="s in store.skills" :key="s.id" class="tm-card" :class="{ have: s.installed }">
@@ -29,12 +29,12 @@ import { store, installTool } from "../store.js";
         </div>
         <div class="tm-desc">{{ s.description }}</div>
         <div class="tm-foot">
-          <span v-if="s.installed" class="tm-installed">✓ INSTALLED</span>
+          <span v-if="s.installed" class="tm-installed">✓ 已安装</span>
           <!-- Install = uv sync inside the skill directory (real bridge call).
                The button just shows a busy state while it runs. -->
           <button v-else class="btn-sm primary tm-btn" :class="{ busy: s.busy }"
                   @click="installTool(s)">
-            <span class="tm-lbl">{{ s.busy ? "INSTALLING…" : "INSTALL" }}</span>
+            <span class="tm-lbl">{{ s.busy ? "安装中…" : "安装" }}</span>
           </button>
         </div>
       </div>

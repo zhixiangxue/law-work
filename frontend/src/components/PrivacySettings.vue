@@ -28,10 +28,10 @@ async function setEnabled(v) {
     const res = await window.pywebview.api.set_telemetry_enabled(v);
     if (!res || res.error) {
       enabled.value = prev;
-      showToast((res && res.error) || "could not change telemetry setting");
+      showToast((res && res.error) || "无法更改隐私设置");
       return;
     }
-    showToast(v ? "Usage sharing on" : "Usage sharing off — nothing leaves this machine");
+    showToast(v ? "已开启使用数据共享" : "已关闭使用数据共享 — 本机数据不会外传");
   } catch (e) {
     enabled.value = prev;
   } finally { saving.value = false; }
@@ -43,30 +43,28 @@ onMounted(load);
 <template>
   <div id="doc-area">
     <div class="md-doc">
-      <h1>Privacy</h1>
+      <h1>隐私</h1>
       <p class="path-line">
-        What Law Work may send to help improve the product — and the
-        one switch that stops it.
+        Law Work 可能发送哪些数据以改进产品 — 以及关闭这一切的开关。
       </p>
 
       <div class="trow">
         <label class="tswitch">
           <input type="checkbox" :checked="enabled" :disabled="!loaded || saving"
                  @change="setEnabled($event.target.checked)" />
-          <span class="tlabel">Share usage data</span>
+          <span class="tlabel">共享使用数据</span>
         </label>
         <p class="tnote">
-          We collect anonymous action events (which features you use), the app
-          version, and a hashed device ID. We never collect document contents,
-          case data, chat text, or API keys — turning this off stops all of
-          it immediately.
+          我们收集匿名的操作事件（您使用了哪些功能）、应用版本和设备 ID
+          哈希。我们从不收集文档内容、案件数据、聊天文本或 API 密钥 —
+          关闭此开关即可立即停止全部收集。
         </p>
       </div>
 
       <p class="tlegal">
-        The full details live in the
-        <a>Privacy Policy</a>
-        ("Product improvement data" section).
+        完整说明见
+        <a>隐私政策</a>
+        （“产品改进数据”一节）。
       </p>
     </div>
   </div>

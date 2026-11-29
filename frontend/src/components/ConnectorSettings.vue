@@ -22,23 +22,23 @@ const PLATFORM_ICONS = {
 /* ---- mock conversation data (fallback when gateway is not running) -------- */
 const MOCK_CHATS = {
   slack: [
-    { day: "Today", messages: [
-      { from: "bot", sender: "Slack Bot", time: "2:14 PM", text: "New message from #case-mitchell-sunrise:" },
-      { from: "me", sender: "You", time: "2:15 PM", text: "Got it, I'll review the new evidence and get back to them." },
-      { from: "bot", sender: "Slack Bot", time: "2:16 PM", text: "@sarah asked: Are we still on for the mediation on the 28th? The mediator needs confirmation by EOD Friday." },
-      { from: "me", sender: "You", time: "2:20 PM", text: "Yes, confirmed. I'll send the mediation brief today." },
+    { day: "今天", messages: [
+      { from: "bot", sender: "Slack Bot", time: "14:14", text: "来自 #案件-mitchell-sunrise 的新消息：" },
+      { from: "me", sender: "你", time: "14:15", text: "收到，我先看一下新证据，稍后回复他们。" },
+      { from: "bot", sender: "Slack Bot", time: "14:16", text: "@sarah 问：28 号的调解还按计划进行吗？调解员需要在周五下班前确认。" },
+      { from: "me", sender: "你", time: "14:20", text: "确认，今天就把调解简报发出去。" },
     ]},
   ],
   feishu: [
-    { day: "Today", messages: [
-      { from: "bot", sender: "飞书 Bot", time: "11:02 AM", text: `Sofia Reyes 在客户群里发了一条消息："上周说的证据材料我已经上传了，麻烦看一下还需要补充什么。"` },
-      { from: "me", sender: "You", time: "11:15 AM", text: "收到，我让助理检查一下证据清单。" },
+    { day: "今天", messages: [
+      { from: "bot", sender: "飞书 Bot", time: "11:02", text: `Sofia Reyes 在客户群里发了一条消息："上周说的证据材料我已经上传了，麻烦看一下还需要补充什么。"` },
+      { from: "me", sender: "你", time: "11:15", text: "收到，我让助理检查一下证据清单。" },
     ]},
   ],
   dingtalk: [
-    { day: "Today", messages: [
-      { from: "bot", sender: "钉钉 Bot", time: "3:45 PM", text: "Robert Chang 在群里询问：案件进展怎么样了？还需要我做什么吗？" },
-      { from: "me", sender: "You", time: "3:50 PM", text: "已经立案了，目前还差一份公证书。" },
+    { day: "今天", messages: [
+      { from: "bot", sender: "钉钉 Bot", time: "15:45", text: "Robert Chang 在群里询问：案件进展怎么样了？还需要我做什么吗？" },
+      { from: "me", sender: "你", time: "15:50", text: "已经立案了，目前还差一份公证书。" },
     ]},
   ],
 };
@@ -224,12 +224,12 @@ async function loadChatHistory(platform, convId) {
 
 function formatApiMessage(m) {
   const ts = m.ts ? new Date(m.ts * 1000) : new Date();
-  const timeStr = ts.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const timeStr = ts.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
   // Inbound (from IM user) → right/green;  Outbound (from bot) → left
   return {
     _id: m.id || 0,
     from: m.direction === "inbound" ? "me" : "bot",
-    sender: m.direction === "inbound" ? (m.sender_name || "User") : (m.sender_name || "Bot"),
+    sender: m.direction === "inbound" ? (m.sender_name || "用户") : (m.sender_name || "机器人"),
     time: timeStr,
     text: m.text || "",
     _date: ts,
@@ -255,9 +255,9 @@ function groupByDay(msgs) {
     const d = m._date || new Date();
     const dayStart = new Date(d); dayStart.setHours(0, 0, 0, 0);
     let label;
-    if (dayStart.getTime() === today.getTime()) label = "Today";
-    else if (dayStart.getTime() === yesterday.getTime()) label = "Yesterday";
-    else label = dayStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    if (dayStart.getTime() === today.getTime()) label = "今天";
+    else if (dayStart.getTime() === yesterday.getTime()) label = "昨天";
+    else label = dayStart.toLocaleDateString("zh-CN", { month: "long", day: "numeric" });
     if (!current || current.day !== label) {
       current = { day: label, messages: [] };
       groups.push(current);
@@ -338,12 +338,12 @@ async function pollNewMessages() {
     <!-- ===== A. Platform list ===== -->
     <template v-if="view === 'list'">
       <div class="panel-header">
-        <span class="header-title">Connectors</span>
+        <span class="header-title">连接器</span>
       </div>
       <div class="connector-list">
         <div class="list-intro">
-          Connect your messaging platforms so clients can reach you through
-          their preferred channel. Conversations are synced here for your records.
+          连接您的即时通讯平台，让客户可以通过他们习惯的渠道联系到您。
+          对话记录会同步到这里，方便留档查阅。
         </div>
         <div
           v-for="p in PLATFORMS" :key="p.platform"
@@ -353,11 +353,11 @@ async function pollNewMessages() {
           <div class="c-icon" v-html="p.icon"></div>
           <div class="c-body">
             <div class="c-name">{{ p.name }}</div>
-            <div class="c-desc">{{ connected.has(p.platform) ? 'Tap to view conversations' : p.desc }}</div>
+            <div class="c-desc">{{ connected.has(p.platform) ? '点击查看会话' : p.desc }}</div>
           </div>
           <div class="c-right">
             <span class="c-status-mini" :class="{ on: connected.has(p.platform) }">
-              {{ connected.has(p.platform) ? '● Connected' : 'Not connected' }}
+              {{ connected.has(p.platform) ? '● 已连接' : '未连接' }}
             </span>
             <span class="c-chevron">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -374,7 +374,7 @@ async function pollNewMessages() {
           <button class="back-btn" @click="backToList">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <span class="header-title">Connect {{ platformByKey(activePlatform)?.name }}</span>
+          <span class="header-title">连接 {{ platformByKey(activePlatform)?.name }}</span>
         </div>
       </div>
       <div class="config-body">
@@ -405,8 +405,8 @@ async function pollNewMessages() {
               <div v-if="f.hint" class="field-hint">{{ f.hint }}</div>
             </div>
             <div class="field-actions">
-              <button class="btn-primary" @click="tryConnect">Connect</button>
-              <button class="btn-secondary" @click="backToList">Cancel</button>
+              <button class="btn-primary" @click="tryConnect">连接</button>
+              <button class="btn-secondary" @click="backToList">取消</button>
             </div>
           </template>
         </div>
@@ -417,7 +417,7 @@ async function pollNewMessages() {
     <template v-else-if="view === 'connecting'">
       <div class="connecting">
         <div class="fb-spin"></div>
-        Connecting to {{ platformByKey(activePlatform)?.name }}…
+        正在连接 {{ platformByKey(activePlatform)?.name }}…
       </div>
     </template>
 
@@ -431,10 +431,10 @@ async function pollNewMessages() {
           <div class="c-icon sm" v-html="platformByKey(activePlatform)?.icon"></div>
           <span class="header-title">{{ platformByKey(activePlatform)?.name }}</span>
           <span class="status-tag" :class="{ off: !gatewayStatus?.running }">
-            <span class="dot"></span>{{ gatewayStatus?.running ? 'Connected' : 'Offline' }}
+            <span class="dot"></span>{{ gatewayStatus?.running ? '已连接' : '离线' }}
           </span>
         </div>
-        <button class="action-btn danger" @click="disconnectCurrent">Disconnect</button>
+        <button class="action-btn danger" @click="disconnectCurrent">断开连接</button>
       </div>
       <div class="conv-list">
         <template v-if="conversations.length">
@@ -448,7 +448,7 @@ async function pollNewMessages() {
             </div>
             <div class="conv-body">
               <div class="conv-title">{{ conv.conv_id }}</div>
-              <div class="conv-meta">{{ conv.message_count }} messages</div>
+              <div class="conv-meta">{{ conv.message_count }} 条消息</div>
             </div>
             <div class="conv-right">
               <span class="c-chevron">
@@ -461,8 +461,8 @@ async function pollNewMessages() {
           <div class="chat-empty-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <div>No conversations yet</div>
-          <div class="chat-empty-sub">Messages will appear here when clients reach out via {{ platformByKey(activePlatform)?.name }}</div>
+          <div>暂无会话</div>
+          <div class="chat-empty-sub">当客户通过 {{ platformByKey(activePlatform)?.name }} 联系您时，消息会显示在这里</div>
         </div>
       </div>
     </template>
@@ -478,7 +478,7 @@ async function pollNewMessages() {
           <span class="header-title">{{ platformByKey(activePlatform)?.name }}</span>
           <span class="conv-breadcrumb">{{ activeConvId }}</span>
           <span class="status-tag" :class="{ off: !gatewayStatus?.running }">
-            <span class="dot"></span>{{ gatewayStatus?.running ? 'Connected' : 'Offline' }}
+            <span class="dot"></span>{{ gatewayStatus?.running ? '已连接' : '离线' }}
           </span>
         </div>
       </div>
@@ -520,7 +520,7 @@ async function pollNewMessages() {
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     </span>
                     <div class="cmsg-file-body">
-                      <span class="cmsg-file-name">{{ f.name || 'file' }}</span>
+                      <span class="cmsg-file-name">{{ f.name || '文件' }}</span>
                       <span v-if="f.mime" class="cmsg-file-meta">{{ f.mime }}</span>
                     </div>
                   </div>
@@ -534,7 +534,7 @@ async function pollNewMessages() {
           <div class="chat-empty-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <div>No messages in this conversation</div>
+          <div>该会话暂无消息</div>
         </div>
       </div>
     </template>

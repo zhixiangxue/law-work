@@ -34,54 +34,54 @@ const TRANSCRIPTS = [
   {
     id: "tr_001",
     time: "08/12 2:30 PM",
-    full: `[2:32 PM] Thanks for coming in, Michael. I wanted to go over the settlement offer we discussed last week.
+    full: `[2:32 PM] 谢谢您过来，迈克尔。我想和您过一下上周讨论的和解方案。
 
-[2:33 PM] Yeah, absolutely. Sarah and I have been talking about it and we're pretty confident this is the right move.
+[2:33 PM] 好的。莎拉和我商量过了，我们觉得这个方向是对的。
 
-[2:33 PM] So just to recap — their first offer was ¥180,000, about a third of what we claimed. Given the evidence we have on the delivery delay, I think we can push for more.
+[2:33 PM] 先回顾一下 — 他们的首轮报价是 18 万，大约是我们主张金额的三分之一。考虑到我们手里的延期交付证据，我认为可以争取更多。
 
-[2:34 PM] Right. The main thing is we don't want to wait two more years for a judgment.
+[2:34 PM] 对。关键是拖两年等判决不划算。
 
-[2:34 PM] Exactly. So the counter-offer at ¥450,000 covers the direct losses, most of the consequential damages, and your legal costs — and you'd have the money within 90 days if they sign.
+[2:34 PM] 正是。所以 45 万的反报价涵盖了直接损失、大部分间接损失和您的诉讼成本 — 对方签字后 90 天内就能拿到钱。
 
-[2:36 PM] One thing — the arbitration clause in the supply contract, do we need to settle under the arbitration commission's mediation rules?`,
+[2:36 PM] 有个问题 — 供货合同里的仲裁条款，我们是否需要按仲裁委的调解规则来处理？`,
     status: "filed",
-    target: "Thompson v. Meridian Supply"
+    target: "汤普森 诉 梅里迪安供应链"
   },
   {
     id: "tr_002",
     time: "08/12 10:15 AM",
-    full: `[10:15 AM] Hi James, thanks for hopping on the call. I wanted to walk through where we stand on the labor claim.
+    full: `[10:15 AM] 詹姆斯你好，谢谢接入通话。我想过一下劳动仲裁案的进展。
 
-[10:16 AM] Sounds good. Emily's here with me too.
+[10:16 AM] 好的，艾米莉也在我旁边。
 
-[10:16 AM] So the claim total is ¥1,150,000 — unpaid wages, social insurance shortfall, and severance. The key question is whether the termination letter we have counts as evidence of unlawful dismissal.
+[10:16 AM] 主张总额是 115 万 — 包括欠发工资、社保差额和经济补偿金。关键问题是我们的解除通知书能否作为违法解除的证据。
 
-[10:17 AM] That's right. We also have the WeChat records where HR said "consider yourself transferred" after we refused the relocation.
+[10:17 AM] 没错。我们还有微信记录，我们拒绝调岗后 HR 说“就当你同意调动了”。
 
-[10:19 AM] That's helpful — contemporaneous electronic records weigh heavily at the labor arbitration commission.`,
+[10:19 AM] 很有帮助 — 即时电子证据在劳动仲裁委的采信度很高。`,
     status: "filed",
-    target: "Chen v. Bright Futures Ltd."
+    target: "陈某 诉 光耀未来有限公司"
   },
   {
     id: "tr_003",
     time: "08/11 4:00 PM",
-    full: `[4:00 PM] So I was thinking about the enforcement angle for the judgment we already have. The debtor company has no assets in its own name.
+    full: `[4:00 PM] 我在想已生效判决的执行思路。债务公司名下没有资产。
 
-[4:02 PM] Right. The property is registered under the shareholder's wife's name. Piercing the corporate veil is hard, but there's a 2025 SPC case with almost identical facts.
+[4:02 PM] 对。房产登记在股东妻子名下。刺破公司面纱有难度，但 2025 年最高院有个案情几乎相同的案例。
 
-[4:03 PM] Let me pull that case. If the holding applies, we can add the shareholder as a co-debtor in the enforcement proceeding.`,
+[4:03 PM] 我来查一下那个案例。如果裁判规则适用，我们可以在执行程序中把股东追加为共同债务人。`,
     status: "new",
     target: null
   },
   {
     id: "tr_004",
     time: "08/10 9:00 AM",
-    full: `[9:00 AM] Just a quick note — I talked to the listing agent and they accepted our counteroffer on the Bellevue property. We need to move fast on the appraisal.
+    full: `[9:00 AM] 简要记录一下 — 我和对方代理人通了电话，他们接受了我们对调解方案的反建议，需要尽快推进评估。
 
-[9:01 AM] The purchase price came in at $1.2 million with a $960,000 loan amount at 80% LTV. They wanted to close in 30 days which is tight but doable if we get the appraisal ordered today.
+[9:01 AM] 和解金额敲定在 960 万，首期付款比例 80%。对方希望 30 天内签署，时间紧但可行，前提是今天就把评估启动。
 
-[9:02 AM] I already sent over the credit authorization and the earnest money is wired. Next step is getting the home inspection scheduled for Thursday.`,
+[9:02 AM] 授权材料已经发过去了，保证金也已汇出。下一步是安排周四的现场勘查。`,
     status: "new",
     target: null
   }
@@ -204,8 +204,8 @@ onMounted(() => {
           <line x1="8" y1="23" x2="16" y2="23"/>
         </svg>
       </div>
-      <div class="e-title">No voice device connected</div>
-      <div class="e-sub">Enter the 6-digit code on your device to connect.</div>
+      <div class="e-title">未连接语音设备</div>
+      <div class="e-sub">在设备上输入 6 位配对码即可连接。</div>
       <div class="code-boxes" :class="{ shaking }">
         <input
           v-for="(_, i) in code" :key="i"
@@ -225,7 +225,7 @@ onMounted(() => {
     <!-- ===== B. Connecting ===== -->
     <div v-else-if="isConn" class="connecting">
       <div class="fb-spin"></div>
-      Connecting to device…
+      正在连接设备…
     </div>
 
     <!-- ===== C. Connected ===== -->
@@ -235,32 +235,32 @@ onMounted(() => {
       <div class="device-header">
         <div class="device-info">
           <span class="device-url">Device · {{ deviceCode }}</span>
-          <span class="status-tag"><span class="dot"></span>Connected</span>
+          <span class="status-tag"><span class="dot"></span>已连接</span>
         </div>
         <div class="device-actions">
-          <button class="action-btn" @click="refreshList()">Refresh</button>
-          <button class="action-btn danger" @click="disconnect()">Disconnect</button>
+          <button class="action-btn" @click="refreshList()">刷新</button>
+          <button class="action-btn danger" @click="disconnect()">断开连接</button>
         </div>
       </div>
 
       <!-- Transcript list -->
       <div class="transcript-list">
         <div class="list-header">
-          <span>{{ TRANSCRIPTS.length }} recordings</span>
+          <span>{{ TRANSCRIPTS.length }} 条录音</span>
         </div>
         <div v-for="t in TRANSCRIPTS" :key="t.id" class="t-card">
           <div class="t-card-body">
             <div class="t-card-meta">
               <span class="t-card-time">{{ t.time }}</span>
-              <span class="t-status" :class="t.status">{{ t.status === 'filed' ? 'Auto-filed' : 'New' }}</span>
+              <span class="t-status" :class="t.status">{{ t.status === 'filed' ? '已归档' : '新' }}</span>
             </div>
             <div class="t-card-preview" :class="{ expanded: expanded.has(t.id) }" @click="toggleExpand(t.id)">{{ t.full }}</div>
             <div class="t-card-chevron" @click="toggleExpand(t.id)">
-              {{ expanded.has(t.id) ? '▴ show less' : '▾ show more' }}
+              {{ expanded.has(t.id) ? '▴ 收起' : '▾ 展开' }}
             </div>
-            <div v-if="t.target" class="t-status-target">Filed under {{ t.target }}</div>
+            <div v-if="t.target" class="t-status-target">归档至 {{ t.target }}</div>
           </div>
-          <button class="t-copy" :class="{ copied: copiedId === t.id }" title="Copy transcript" @click="copyTranscript(t)">
+          <button class="t-copy" :class="{ copied: copiedId === t.id }" title="复制转写" @click="copyTranscript(t)">
             <svg v-if="copiedId !== t.id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
           </button>

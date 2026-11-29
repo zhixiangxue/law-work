@@ -203,51 +203,51 @@ function toolCallName(call) {
 
 const TOOL_LABELS = {
   // FileSystem (agents/tools/filesystem.py)
-  "filesystem-read_file":   { label: "Read file",          param: (a) => a?.path },
-  "filesystem-write_file":  { label: "Write file",         param: (a) => a?.path },
-  "filesystem-create_file": { label: "Create file",        param: (a) => a?.path },
-  "filesystem-edit_file":   { label: "Edit file",          param: (a) => a?.path },
-  "filesystem-move":        { label: "Move file",          param: (a) => a?.src },
-  "filesystem-delete_file": { label: "Delete file",        param: (a) => a?.path },
-  "filesystem-list_dir":    { label: "List folder",        param: (a) => a?.path },
-  "filesystem-tree":        { label: "Browse folder tree", param: (a) => a?.path },
-  "filesystem-find":        { label: "Find files",         param: (a) => a?.pattern },
-  "filesystem-grep":        { label: "Search in files",    param: (a) => a?.pattern },
+  "filesystem-read_file":   { label: "读取文件",          param: (a) => a?.path },
+  "filesystem-write_file":  { label: "写入文件",         param: (a) => a?.path },
+  "filesystem-create_file": { label: "创建文件",        param: (a) => a?.path },
+  "filesystem-edit_file":   { label: "编辑文件",          param: (a) => a?.path },
+  "filesystem-move":        { label: "移动文件",          param: (a) => a?.src },
+  "filesystem-delete_file": { label: "删除文件",        param: (a) => a?.path },
+  "filesystem-list_dir":    { label: "查看文件夹",        param: (a) => a?.path },
+  "filesystem-tree":        { label: "浏览目录树", param: (a) => a?.path },
+  "filesystem-find":        { label: "查找文件",         param: (a) => a?.pattern },
+  "filesystem-grep":        { label: "搜索文件内容",    param: (a) => a?.pattern },
   // PDF (agents/tools/pdf.py — the argument is `source`, not `path`)
-  "pdf-metadata":    { label: "Check document info",    param: (a) => a?.source },
-  "pdf-outline":     { label: "Check document outline", param: (a) => a?.source },
-  "pdf-search":      { label: "Search document",        param: (a) => a?.source },
-  "pdf-read_pages":  { label: "Read document",          param: (a) => a?.source },
-  "pdf-read_all":    { label: "Read document",          param: (a) => a?.source },
-  "pdf-render_page": { label: "Render page",            param: (a) => a?.source },
-  "pdf-schema":      { label: "Read form fields",       param: (a) => a?.source },
-  "pdf-fill":        { label: "Fill form",              param: (a) => a?.source },
+  "pdf-metadata":    { label: "查看文档信息",    param: (a) => a?.source },
+  "pdf-outline":     { label: "查看文档目录", param: (a) => a?.source },
+  "pdf-search":      { label: "搜索文档",        param: (a) => a?.source },
+  "pdf-read_pages":  { label: "阅读文档",          param: (a) => a?.source },
+  "pdf-read_all":    { label: "阅读文档",          param: (a) => a?.source },
+  "pdf-render_page": { label: "渲染页面",            param: (a) => a?.source },
+  "pdf-schema":      { label: "读取表单字段",       param: (a) => a?.source },
+  "pdf-fill":        { label: "填写表单",              param: (a) => a?.source },
   // Reader
-  "reader-read": { label: "Read file", param: (a) => a?.source },
+  "reader-read": { label: "读取文件", param: (a) => a?.source },
   // Version history
-  "git-log":    { label: "Check file history", param: () => null },
-  "git-diff":   { label: "Review changes",     param: () => null },
-  "git-show":   { label: "View file version",  param: () => null },
-  "git-status": { label: "Check for changes",  param: () => null },
+  "git-log":    { label: "查看文件历史", param: () => null },
+  "git-diff":   { label: "查看变更",     param: () => null },
+  "git-show":   { label: "查看文件版本",  param: () => null },
+  "git-status": { label: "检查变更",  param: () => null },
   // Knowledge tools — the exposed method is `query` on both (set_scope is
   // hidden from the LLM via __available__), argument is `question`.
-  "rag-query": { label: "Search knowledge base",  param: (a) => a?.question },
-  "kg-query":  { label: "Search knowledge graph", param: (a) => a?.question },
+  "rag-query": { label: "检索知识库",  param: (a) => a?.question },
+  "kg-query":  { label: "检索知识图谱", param: (a) => a?.question },
   // Memory — recall is the one method the model sees
-  "mem-recall": { label: "Recall past conversations", param: (a) => a?.query },
+  "mem-recall": { label: "回忆历史对话", param: (a) => a?.query },
   // Notes
-  "scratchpad-list_sections": { label: "Review notes",       param: () => null },
-  "scratchpad-read_section":  { label: "Read note",          param: (a) => a?.section },
-  "scratchpad-write_section": { label: "Save note",          param: (a) => a?.section },
-  "scratchpad-delete_section":{ label: "Delete note",        param: (a) => a?.section },
+  "scratchpad-list_sections": { label: "回顾笔记",       param: () => null },
+  "scratchpad-read_section":  { label: "阅读笔记",          param: (a) => a?.section },
+  "scratchpad-write_section": { label: "保存笔记",          param: (a) => a?.section },
+  "scratchpad-delete_section":{ label: "删除笔记",        param: (a) => a?.section },
   // Sub-agents (agents/subagents/*) — each is a single `invoke` method; the
   // target chip shows the head of the natural-language request the expert got.
-  "evidencechecklistanalyzer-invoke": { label: "Analyze evidence",       param: (a) => a?.request },
-  "filingcheckanalyzer-invoke":       { label: "Check filing readiness", param: (a) => a?.request },
-  "statuteresearcher-invoke":         { label: "Research statutes",      param: (a) => a?.request },
-  "limitationcalculator-invoke":      { label: "Calculate limitation",   param: (a) => a?.request },
-  "courtfeecalculator-invoke":        { label: "Calculate court fee",    param: (a) => a?.request },
-  "documentdrafter-invoke":           { label: "Draft document",         param: (a) => a?.request },
+  "evidencechecklistanalyzer-invoke": { label: "分析证据",       param: (a) => a?.request },
+  "filingcheckanalyzer-invoke":       { label: "核查立案准备", param: (a) => a?.request },
+  "statuteresearcher-invoke":         { label: "检索法条",      param: (a) => a?.request },
+  "limitationcalculator-invoke":      { label: "计算诉讼时效",   param: (a) => a?.request },
+  "courtfeecalculator-invoke":        { label: "计算诉讼费",    param: (a) => a?.request },
+  "documentdrafter-invoke":           { label: "起草文书",         param: (a) => a?.request },
 };
 
 function formatToolDisplay(toolName, args) {
@@ -525,11 +525,11 @@ function handle(msg) {
       // so just unwind the temp state (the tab dies with its pending send).
       if (pendingNew.some(p => p.tempId === msg.conv_id)) {
         dropPendingNew(msg.conv_id);
-        showToast(`Agent: ${msg.error}`);
+        showToast(`Agent：${msg.error}`);
         break;
       }
       const cs = chat.byConv[msg.conv_id];
-      if (!cs) { showToast(`Agent: ${msg.error}`); break; }   // open failed etc.
+      if (!cs) { showToast(`Agent：${msg.error}`); break; }   // open failed etc.
       const live = streamingMsg(cs.messages);
       // An empty placeholder is noise; one with partial text keeps what arrived
       if (live && !live.content && !(live.tools || []).length && !(live.parts || []).length)
@@ -539,7 +539,7 @@ function handle(msg) {
       // outside a stream and have no pending user message.
       if (cs.streaming) markPendingFailed(cs.messages);
       cs.streaming = false;
-      showToast(`Agent: ${msg.error}`);
+      showToast(`Agent：${msg.error}`);
       break;
     }
   }
@@ -555,7 +555,7 @@ export function openConvTab(convId) {
   if (chat.open.includes(convId)) { focusConvTab(convId); return; }
   if (!chat.online) {
     store.historyOpen = false;
-    showToast("Agent service offline" + (store.demo ? " (demo)" : ""));
+    showToast("Agent 服务离线" + (store.demo ? "（演示模式）" : ""));
     return;
   }
   if (chat.open.length >= MAX_OPEN_CONVS) {
@@ -572,7 +572,7 @@ export function openConvTab(convId) {
 export function newChatTab() {
   const chat = store.chat;
   if (!chat.online) {
-    showToast(store.demo ? "New chat needs the agent service (demo)" : "Agent service offline");
+    showToast(store.demo ? "新建对话需要 Agent 服务（演示模式）" : "Agent 服务离线");
     return;
   }
   if (chat.open.length >= MAX_OPEN_CONVS) {
@@ -628,11 +628,11 @@ export function sendMessage(convId, text, pills, quotes) {
   if (cs.streaming) return false;
   if (!chat.online) {
     if (store.demo) { demoTurn(convId, text, pills, quotes); return true; }
-    showToast("Agent service offline — chat is unavailable");
+    showToast("Agent 服务离线 — 聊天不可用");
     return false;
   }
   if (!store.currentModel) {
-    showToast("No model configured — pick one in Settings");
+    showToast("未配置模型 — 请在设置中选择");
     return false;
   }
   // Temp tab's first send: ask the server for a real id first (a send to an
@@ -642,7 +642,7 @@ export function sendMessage(convId, text, pills, quotes) {
     pendingNew.push({ tempId: convId, text, pills, quotes });
     if (!send({ type: "new", context: currentContext() })) {
       dropPendingNew(convId);
-      showToast("Still connecting — try again in a second");
+      showToast("仍在连接 — 请稍后重试");
     }
     return true;
   }
@@ -668,10 +668,10 @@ export function retrySend(convId, m) {
   const chat = store.chat;
   const cs = chat.byConv[convId];
   if (!cs) return;
-  if (cs.streaming) { showToast("A reply is streaming — stop it first"); return; }
-  if (!chat.online) { showToast("Agent service offline — can't retry yet"); return; }
-  if (!store.currentModel) { showToast("No model configured — pick one in Settings"); return; }
-  if (convId.startsWith("new-")) { showToast("Still connecting — try again in a second"); return; }
+  if (cs.streaming) { showToast("回复正在生成 — 请先停止"); return; }
+  if (!chat.online) { showToast("Agent 服务离线 — 暂时无法重试"); return; }
+  if (!store.currentModel) { showToast("未配置模型 — 请在设置中选择"); return; }
+  if (convId.startsWith("new-")) { showToast("仍在连接 — 请稍后重试"); return; }
   delete m._failed;
   const i = cs.messages.indexOf(m);
   if (i >= 0) cs.messages.splice(i, 1);
@@ -695,16 +695,16 @@ export function cancelStream(convId) {
    conversation, which the "conv" handler simply re-renders. */
 export function deleteTurn(convId, turnId) {
   const cs = store.chat.byConv[convId];
-  if (cs && cs.streaming) { showToast("A reply is streaming — stop it first"); return; }
-  if (!store.chat.online) { showToast("Agent service offline"); return; }
-  if (!turnId) { showToast("This message isn't saved yet"); return; }
+  if (cs && cs.streaming) { showToast("回复正在生成 — 请先停止"); return; }
+  if (!store.chat.online) { showToast("Agent 服务离线"); return; }
+  if (!turnId) { showToast("这条消息尚未保存"); return; }
   send({ type: "delete", conv_id: convId, turn_id: turnId });
 }
 
 /* Delete an entire conversation — removes the JSONL file on the server; the
    conv_deleted reply cascades into closing its tab. */
 export function deleteConv(convId) {
-  if (!store.chat.online) { showToast("Agent service offline"); return; }
+  if (!store.chat.online) { showToast("Agent 服务离线"); return; }
   if (!convId) return;
   send({ type: "delete_conv", conv_id: convId });
 }
@@ -715,9 +715,9 @@ export function deleteConv(convId) {
    The original conversation is never touched. */
 export function branchConv(convId, turnId) {
   const cs = store.chat.byConv[convId];
-  if (cs && cs.streaming) { showToast("A reply is streaming — stop it first"); return; }
-  if (!store.chat.online) { showToast("Agent service offline"); return; }
-  if (!turnId) { showToast("This message isn't saved yet"); return; }
+  if (cs && cs.streaming) { showToast("回复正在生成 — 请先停止"); return; }
+  if (!store.chat.online) { showToast("Agent 服务离线"); return; }
+  if (!turnId) { showToast("这条消息尚未保存"); return; }
   send({ type: "branch", conv_id: convId, turn_id: turnId });
 }
 
@@ -784,8 +784,8 @@ function demoTurn(convId, text, pills, quotes) {
   setTimeout(() => {
     cs.messages.push({
       role: "assistant",
-      content: `On it — ${n ? `reading ${n} attached item${n > 1 ? "s" : ""}… ` : ""}` +
-        `*(demo reply · ${modelLabel(store.currentModel) || "no model configured"})*`,
+      content: `好的 — ${n ? `正在阅读 ${n} 个附件… ` : ""}` +
+        `*（演示回复 · ${modelLabel(store.currentModel) || "未配置模型"}）*`,
     });
   }, 700);
 }

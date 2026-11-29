@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 #
-# One command to launch the whole local stack: the Vite dev server (frontend)
-# plus the pywebview app (app.py --dev). The data-browser viewers are a
-# separate standalone unit — run browser/serve.sh in another terminal if
-# you need them.
+# One command to launch the whole local stack: the auth service (email-code
+# login + work-repo provisioning), the Vite dev server (frontend), and the
+# pywebview app (app.py --dev). The data-browser viewers are a separate
+# standalone unit — run browser/serve.sh in another terminal if you need them.
 #
 #   ./launch.sh          stop leftovers, then launch the full local stack
-#   ./launch.sh stop     stop leftovers only (app.py, Vite)
+#   ./launch.sh stop     stop leftovers only (auth service, app.py, Vite)
 #                        (also accepts -stop / --stop)
 #
-# Startup always sweeps first because the agent service and Vite bind fixed
-# ports — a crashed session would otherwise block the next one with "port in
-# use". Closing the app window or hitting Ctrl+C tears Vite down too — no
-# orphaned dev servers, no juggling two terminals.
+# Startup always sweeps first because the services bind fixed ports — a
+# crashed session would otherwise block the next one with "port in use".
+# Closing the app window or hitting Ctrl+C tears Vite and the auth service
+# down too — no orphaned dev servers, no juggling multiple terminals.
+# Login codes print as a banner in THIS terminal (console mailer), so
+# ./launch.sh alone is everything you need to log in.
 set -euo pipefail
 
 # Always operate from the project root, regardless of where the script is called.
@@ -32,12 +34,14 @@ if [ "$#" -gt 1 ]; then
 fi
 
 VITE_PORT=5273
+AUTH_PORT=9898
 VITE_PID=""
+AUTH_PID=""
 
-# Every port a dev session can hold: the Vite dev server plus the agent port
-# from config.py (same .env the app reads). Captured once here so the startup
-# sweep and the exit cleanup share one source of truth and neither has to
-# spawn `uv run` again on the way out.
+# Every port a dev session can hold: the auth service, the Vite dev server,
+# plus the agent port from config.py (same .env the app reads). Captured once
+# here so the startup sweep and the exit cleanup share one source of truth
+# and neither has to spawn `uv run` again on the way out.
 if ! SWEEP_PORTS=$(uv run python -c "
 from config import SERVICES as s
 print(s.agent_port)
@@ -45,7 +49,7 @@ print(s.agent_port)
   echo "⚠ could not read the agent port from config.py; sweeping defaults" >&2
   SWEEP_PORTS="19860"
 fi
-SWEEP_PORTS="$VITE_PORT $SWEEP_PORTS"
+SWEEP_PORTS="$VITE_PORT $AUTH_PORT $SWEEP_PORTS"
 
 stop_stack() {
   # SWEEP_PORTS (built above) is the single source of truth for every port a
@@ -147,6 +151,36 @@ trap cleanup EXIT INT TERM
 if [ ! -d frontend/node_modules ]; then
   echo "▶ installing frontend deps (first run)…"
   npm install --prefix frontend
+fi
+
+# Auth service: email-code login and work-repo provisioning, in the same
+# terminal so the console mailer's login-code banner lands right here.
+# `uv run` creates/syncs server/.venv on first use automatically.
+echo "▶ starting auth service on :${AUTH_PORT}…"
+(cd server && uv run python main.py) &
+AUTH_PID=$!
+
+printf "▶ waiting for auth service"
+AUTH_READY=0
+for _ in $(seq 1 60); do
+  if curl -sf "http://127.0.0.1:${AUTH_PORT}/" >/dev/null 2>&1; then
+    AUTH_READY=1
+    echo " — ready."
+    break
+  fi
+  # Bail early with a clear message if it died (e.g. port taken, bad config).
+  if ! kill -0 "$AUTH_PID" 2>/dev/null; then
+    echo
+    echo "✗ auth service exited before it was ready. See the output above." >&2
+    exit 1
+  fi
+  printf "."
+  sleep 0.5
+done
+if [ "$AUTH_READY" != "1" ]; then
+  echo
+  echo "✗ auth service did not become ready within 30s." >&2
+  exit 1
 fi
 
 echo "▶ starting Vite dev server on :${VITE_PORT}…"

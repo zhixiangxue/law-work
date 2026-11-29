@@ -29,28 +29,28 @@ const retryable = computed(() => gated.value && !!window.pywebview);
 
 // The backend's first-run stages, in words a person reads as progress.
 const STAGE_TEXT = {
-  cloning: "setting up workspace…",
-  pulling: "syncing workspace…",
-  restoring: "repairing workspace…",
-  scanning: "reading workspace…",
-  retrying: "retrying…",
-  waiting: "waiting for desktop backend…",
+  cloning: "正在创建工作空间…",
+  pulling: "正在同步工作空间…",
+  restoring: "正在修复工作空间…",
+  scanning: "正在读取工作空间…",
+  retrying: "正在重试…",
+  waiting: "等待桌面后端…",
 };
 const stageText = computed(() => {
   const s = store.bootStage && store.bootStage.stage;
-  return STAGE_TEXT[s] || "syncing…";
+  return STAGE_TEXT[s] || "正在同步…";
 });
 
 // Facts from the loaded workspace — real repo after hydration, mocks in
 // plain-browser dev. Computed once at reveal time (lines() runs post-boot).
 const lines = computed(() => {
-  const repoLbl = store.bootError ? "unavailable · offline"
-    : store.repo ? store.repo.path.split("/").pop() : "local mocks";
+  const repoLbl = store.bootError ? "不可用 · 离线"
+    : store.repo ? store.repo.path.split("/").pop() : "本地演示数据";
   const guides = store.productTree.filter(n => n.type === "dir").length;
   return [
-    ["work repo", repoLbl],
-    ["cases/", `${store.clients.length} active · ${store.closed.length} closed`],
-    ["guides/", `${guides} guides · ${countFiles(store.productTree)} docs`],
+    ["工作仓库", repoLbl],
+    ["cases/", `${store.clients.length} 在办 · ${store.closed.length} 已结`],
+    ["guides/", `${guides} 部法规 · ${countFiles(store.productTree)} 份文档`],
   ];
 });
 
@@ -78,22 +78,22 @@ watch(gated, g => { if (!g && store.bootDone) reveal(); });
     <div id="boot-box">
       <div id="boot-logo"><span class="mark">L</span><span class="word">LAW <b>WORK</b></span></div>
       <div v-if="!store.bootDone" class="bl on hold">
-        <span>work repo</span><span class="dots"></span><span class="wait">{{ stageText }}</span>
+        <span>工作仓库</span><span class="dots"></span><span class="wait">{{ stageText }}</span>
       </div>
       <template v-else-if="gated">
         <div class="gate-panel">
-          <div class="gate-title">WORKSPACE NOT READY</div>
+          <div class="gate-title">工作空间未就绪</div>
           <div class="gate-detail">{{ store.bootError }}</div>
           <div class="gate-hint">
-            Law Work downloads your workspace on first launch.
-            Check the connection and try again.
+            Law Work 将在首次启动时下载您的工作空间。
+            请检查网络连接后重试。
           </div>
           <button v-if="retryable" class="gate-btn"
                   :disabled="store.bootRetrying" @click="retryBoot">
-            {{ store.bootRetrying ? "DOWNLOADING…" : "TRY AGAIN" }}
+            {{ store.bootRetrying ? "正在下载…" : "重试" }}
           </button>
           <div v-else class="gate-hint">
-            Restart the app to try again.
+            请重启应用后再试。
           </div>
         </div>
       </template>
@@ -103,7 +103,7 @@ watch(gated, g => { if (!g && store.bootDone) reveal(); });
           <span :class="store.bootError && i === 0 ? 'err' : 'ok'">{{ l[1] }}</span>
         </div>
       </template>
-      <div id="boot-ready" :class="{ on: readyOn }">ready. <span class="cur"></span></div>
+      <div id="boot-ready" :class="{ on: readyOn }">就绪。<span class="cur"></span></div>
     </div>
   </div>
 </template>

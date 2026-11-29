@@ -94,9 +94,17 @@ def send_code(email: str, code: str) -> None:
     else:
         # Dev/demo path: the code is the log line. Kept loud on purpose —
         # forgetting the console provider is active and hunting a "lost email"
-        # is the failure mode this noise prevents.
+        # is the failure mode this noise prevents. The banner prints straight
+        # to the launch.sh terminal, impossible to miss when scrolling past.
         log.info("[console-mailer] login code for %s → %s", email, code)
-        print(f"[console-mailer] login code for {email} → {code}", flush=True)
+        banner = (
+            "\n"
+            "┌──────────────────────────────────────────────────┐\n"
+            f"│  LOGIN CODE:  {code:<8}                         │\n"
+            f"│  for:         {email[:44]:<44}│\n"
+            "└──────────────────────────────────────────────────┘\n"
+        )
+        print(banner, flush=True)
 
 
 def _send_smtp(email: str, code: str) -> None:
