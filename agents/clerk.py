@@ -397,7 +397,7 @@ async def _run_pass(root: Path, slug: str, name: str, as_of: str | None,
     from chak.tools.std import Scratchpad
     from .context import ContractContextHandler
     from . import mem as mem_agent
-    from .subagents import build_subagents
+    from skills_manager import load_skill_tools
 
     # Pull conversation-derived memories relevant to this case. Best-effort:
     # a None mem (no model configured, repo not cloned) returns [] — clerk
@@ -427,12 +427,11 @@ async def _run_pass(root: Path, slug: str, name: str, as_of: str | None,
                   Pdf(*folders, base=root),
                   Reader(*folders, base=root, vision=uri, vision_api_key=key),
                   Git(root, *folders), Mem(), scratchpad]
+    # Market skills (law-skills repo, via skills_manager) — enabled + installed
+    # ones join the pass as ClaudeSkill tools.
+    base_tools.extend(load_skill_tools()[0])
 
-    # Sub-agent tools — domain experts, each with its own Conversation.
-    # Only created for skills that are installed AND enabled.
-    sub_agents = build_subagents(model_uri=uri, api_key=key, root=root)
-
-    tools = base_tools + sub_agents
+    tools = base_tools
 
     conv = chak.Conversation(
         uri, api_key=key,

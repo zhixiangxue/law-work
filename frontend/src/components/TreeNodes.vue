@@ -17,7 +17,7 @@ const props = defineProps({
   ctxMenu: { type: Boolean, default: false }, // client tree only
 });
 
-const badgeLabel = t => (["pdf", "md", "yml", "eml", "img", "txt", "ai"].includes(t) ? t : "md");
+const badgeLabel = t => (["pdf", "md", "yml", "eml", "img", "txt", "ai", "json", "html"].includes(t) ? t : "md");
 
 function openFile(n, path) {
   openTreeFile(n, path);

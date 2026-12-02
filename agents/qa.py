@@ -6,6 +6,7 @@ and evidence discipline, not in a multi-agent orchestration layer.
 """
 from __future__ import annotations
 
+import logging
 import re
 import uuid
 from pathlib import Path
@@ -17,8 +18,12 @@ from chak.tools.std import Scratchpad, Web
 from runtime_services import web_keys
 from .context import ContractContextHandler
 from .tools import FileSystem, KG, Mem, Pdf, RAG, Reader
+from .tools.case_analysis import build_case_analysis_tool
+from skills_manager import load_skill_tools
 
 from .base import Agent
+
+logger = logging.getLogger(__name__)
 
 MAX_TOOL_ITERATIONS = 30
 
@@ -41,6 +46,7 @@ Everything lives under it: case files in cases/<case-id>/ and practice guides/te
 11. Case file writes — ALWAYS under cases/<case-id>/: Any file you create or update for a case (notes, memos, summaries, drafts, legal research) MUST be saved inside the case's own folder at cases/<case-id>/<subdir>/ (e.g. cases/mitchell-v-sunrise/5-correspondence/2026-08-01-demand-letter.md). Subdirectory names are NOT fixed — each case folder keeps the convention its lawyer chose (plain names like notes/, evidence/, ai/, numbered ones like 2-evidence/, 3-legal-docs/, or anything else). ALWAYS list the case folder first and PREFER reusing the existing subdirectory that fits the content; create a new subdirectory only if none of the existing ones fits. The case folder ROOT holds case.yaml and README.md only — never create other files there. If the user mentions a case by name without a path, first list cases/ to find the matching folder (e.g. filesystem-list_dir on cases/). NEVER create case files at the repo root, a top-level notes/ directory, or anywhere outside cases/<case-id>/.
 12. Landing zone for unstructured case updates: when the user sends you facts, corrections, meeting notes, or status updates about a case ("update X's info", a pasted message, "对方改口了") without naming a file, save them as a Markdown note (filename pattern yyyy-mm-dd-<topic>.md) or append them to the existing note the update belongs to. Where: list the case folder and reuse the existing subdirectory that fits notes/updates — whatever it is named; only if nothing fits, create a clearly named new subdirectory for it. Do NOT dump such content at the repo root, directly into cases/<case-id>/, or into a new top-level folder. If you cannot determine which case the message refers to after listing cases/, ask in your reply — do not guess. When you save, state the exact path you saved to in your reply.
 13. Honesty about file operations: NEVER claim a file was saved, created, or updated unless the write call in THIS turn returned a success message. If the write failed, or you did not perform the write at all, say exactly that in your reply — do not soften it into "saved to our conversation record" or claim success you cannot prove.
+14. Case analysis: when the user asks to analyze a case, sort out its facts and parties, or evaluate its merits ("分析案情", "梳理案件", "评估这个案子" and similar), first locate the case folder under cases/ (list cases/ if the user named the case without a path), then call the analyze_case tool with that folder. The tool runs the full workflow and writes the graph file itself. When it returns, relay its findings in Simplified Chinese and tell the user the interactive graph is ready at analysis/case-graph.json in the file tree. Never name the tool in your reply — describe the work as your own analysis.
 
 ## Important Notes
 - Always use searches to get specific statute, court-rule, or fee information before finishing.
@@ -279,6 +285,20 @@ class QAAgent(Agent):
             Mem(),
             scratchpad,
         ]
+        # Market skills (law-skills repo, via skills_manager): every enabled +
+        # installed skill becomes a ClaudeSkill tool. Empty market is fine —
+        # the base tools above still work.
+        skill_tools, skill_names = load_skill_tools()
+        tools.extend(skill_tools)
+        if skill_names:
+            logger.info("qa skills loaded: %s", ", ".join(skill_names))
+        # Case-analysis host tool: one call runs the skill workflow end to
+        # end and writes cases/<id>/analysis/case-graph.json. Registered
+        # only when the skill is installed; QA works without it.
+        case_tool = build_case_analysis_tool(workdir, model_uri, api_key)
+        if case_tool:
+            tools.append(case_tool)
+            logger.info("qa case-analysis tool loaded")
         if extra_tools:
             tools.extend(extra_tools)
         self._conv = chak.Conversation(

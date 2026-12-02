@@ -214,16 +214,12 @@ async def _linc_history_to_chak(client, platform: str, conv_id: str,
 async def _create_agent(root: Path, model_uri: str, api_key: str,
                         client, platform: str, conv_id: str) -> QAAgent:
     """Build a QAAgent for one IM conversation, seeding it with prior history."""
-    from agents.subagents import build_subagents
-
     history = await _linc_history_to_chak(client, platform, conv_id)
-    sub_agents = build_subagents(model_uri=model_uri, api_key=api_key, root=root)
     return QAAgent(
         model_uri, api_key,
         workdir=root,
         conv_id=f"im:{platform}:{conv_id}",
         history=history or None,
-        extra_tools=sub_agents,
     )
 
 

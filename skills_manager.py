@@ -41,12 +41,13 @@ WORKSPACE_ROOT = Path.home() / "LawWork"
 MARKET_DIR = WORKSPACE_ROOT / "law-skills"
 
 # The official-only market remote. No user-configurable sources for now.
-# TODO(law-work): point this at the law-skills repo once it exists — the
-# mortgage-skills market is mortgage-specific and must not be cloned here.
-# International build:
-# MARKET_URL = "https://github.com/<you>/law-skills.git"
-# China build (Codeup — GitHub is unreliable there).
-MARKET_URL = ""
+# law-skills is the canonical skill repo — synced like the work repo, so
+# skill updates reach users without an app release.
+# International build (public repo: clone/pull needs no credentials):
+MARKET_URL = "https://github.com/zhixiangxue/law-skills.git"
+# China build (Codeup — GitHub is unreliable there): swap in the Codeup
+# mirror URL at build time.
+# MARKET_URL = ""
 
 
 # ── Git plumbing (UTF-8 on Windows, non-interactive, non-fatal) ──

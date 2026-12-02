@@ -240,14 +240,9 @@ const TOOL_LABELS = {
   "scratchpad-read_section":  { label: "阅读笔记",          param: (a) => a?.section },
   "scratchpad-write_section": { label: "保存笔记",          param: (a) => a?.section },
   "scratchpad-delete_section":{ label: "删除笔记",        param: (a) => a?.section },
-  // Sub-agents (agents/subagents/*) — each is a single `invoke` method; the
-  // target chip shows the head of the natural-language request the expert got.
-  "evidencechecklistanalyzer-invoke": { label: "分析证据",       param: (a) => a?.request },
-  "filingcheckanalyzer-invoke":       { label: "核查立案准备", param: (a) => a?.request },
-  "statuteresearcher-invoke":         { label: "检索法条",      param: (a) => a?.request },
-  "limitationcalculator-invoke":      { label: "计算诉讼时效",   param: (a) => a?.request },
-  "courtfeecalculator-invoke":        { label: "计算诉讼费",    param: (a) => a?.request },
-  "documentdrafter-invoke":           { label: "起草文书",         param: (a) => a?.request },
+  // Market skills (law-skills repo) — ClaudeSkill tools surface as the
+  // skill's frontmatter name with an `instruction` argument.
+  "case-analysis":            { label: "分析案情",        param: (a) => a?.instruction },
 };
 
 function formatToolDisplay(toolName, args) {

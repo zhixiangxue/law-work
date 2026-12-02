@@ -1648,16 +1648,17 @@ PARTY_KIND_LABELS = {
     "company": "Company",
 }
 
-# Five document buckets every case starts with, ordered the way a case file
-# collects material. git tracks files not folders, so each gets a
+# Five document buckets every case starts with, ordered the way a Chinese
+# lawyer's case file collects material (retainer → evidence → instruments →
+# assets → correspondence). git tracks files not folders, so each gets a
 # .gitkeep — otherwise the structure would exist on this machine only.
 # These are advisory scaffolding: lawyers can rename, delete, or reorganize.
 DOC_BUCKETS = (
-    "1-parties",        # Parties & engagement (IDs, retainer, POA)
-    "2-evidence",       # Evidence
-    "3-legal-docs",     # Legal documents (complaints, answers, rulings)
-    "4-assets",         # Asset leads (preservation, enforcement)
-    "5-correspondence", # Correspondence (letters, comms)
+    "委托材料",   # 委托合同、授权委托书、当事人身份/主体材料
+    "证据材料",   # 各类证据
+    "法律文书",   # 起诉状/仲裁申请书、答辩状、裁判文书
+    "财产线索",   # 保全、执行线索
+    "沟通记录",   # 往来函件、邮件、聊天记录
 )
 
 

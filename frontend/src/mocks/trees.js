@@ -4,20 +4,20 @@
    files (plain markdown under the hood). */
 export const CLIENT_TREE = [
   { name: "case.yaml", type: "md", doc: "clientmeta", git: "mod" },
-  { name: "1-parties", type: "dir", open: true, children: [
+  { name: "委托材料", type: "dir", open: true, children: [
     { name: "id-sarah-mitchell.jpg", type: "img", doc: "receipt" },
   ]},
-  { name: "2-evidence", type: "dir", open: true, children: [
+  { name: "证据材料", type: "dir", open: true, children: [
     { name: "contract-2025-11.pdf", type: "pdf", doc: "receipt" },
     { name: "transfer-receipt-2026-06.pdf", type: "pdf", doc: "receipt" },
   ]},
-  { name: "3-legal-docs", type: "dir", children: [
+  { name: "法律文书", type: "dir", children: [
     { name: "complaint-draft.pdf", type: "pdf", doc: "receipt", git: "new" },
   ]},
-  { name: "4-assets", type: "dir", children: [
+  { name: "财产线索", type: "dir", children: [
     { name: "property-deed.pdf", type: "pdf", doc: "receipt" },
   ]},
-  { name: "5-correspondence", type: "dir", children: [
+  { name: "沟通记录", type: "dir", children: [
     { name: "demand-letter-0714.png", type: "img" },
     { name: "call-transcript-0715.txt", type: "txt" },
     { name: "intro-thread.eml", type: "eml" },
@@ -27,6 +27,10 @@ export const CLIENT_TREE = [
     { name: "missing-docs.ai", type: "ai", doc: "missing", git: "mod" },
     { name: "evidence-review.ai", type: "ai", doc: "review", git: "mod" },
     { name: "complaint-draft.ai", type: "ai", doc: "review", git: "new" },
+  ]},
+  // case-analysis skill output — opens as a relationship diagram, not text
+  { name: "analysis", type: "dir", children: [
+    { name: "case-graph.json", type: "json", doc: "casegraph", git: "new" },
   ]},
 ];
 
@@ -55,10 +59,10 @@ export const PRODUCT_TREE = [
 export function freshClientTree(c) {
   return [
     { name: "case.yaml", type: "md", doc: "c_" + c.id, git: "new" },
-    { name: "1-parties", type: "dir", children: [] },
-    { name: "2-evidence", type: "dir", children: [] },
-    { name: "3-legal-docs", type: "dir", children: [] },
-    { name: "4-assets", type: "dir", children: [] },
-    { name: "5-correspondence", type: "dir", children: [] },
+    { name: "委托材料", type: "dir", children: [] },
+    { name: "证据材料", type: "dir", children: [] },
+    { name: "法律文书", type: "dir", children: [] },
+    { name: "财产线索", type: "dir", children: [] },
+    { name: "沟通记录", type: "dir", children: [] },
   ];
 }

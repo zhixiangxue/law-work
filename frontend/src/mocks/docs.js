@@ -42,9 +42,9 @@ created: 2026-07-15</pre>
         <div class="k">对方当事人</div><div class="v">Sunrise Realty Co., Ltd. · 公司</div>
       </div>
       <h2>在案文件</h2>
-      <pre style="font:400 11px var(--mono); line-height:1.6">2-evidence/   contract-2025-11.pdf, transfer-receipt-2026-06.pdf
-4-assets/     property-deed.pdf
-3-legal-docs/ complaint-draft.pdf</pre>
+      <pre style="font:400 11px var(--mono); line-height:1.6">证据材料/   contract-2025-11.pdf, transfer-receipt-2026-06.pdf
+财产线索/     property-deed.pdf
+法律文书/ complaint-draft.pdf</pre>
       <h2>待办事项</h2>
       <div class="checklist">
         <div class="check"><span class="box"></span> 定金的公证副本 <span class="tag-req need">需补充</span></div>
@@ -56,7 +56,7 @@ created: 2026-07-15</pre>
     </div>`,
   },
   receipt: {
-    label: "transfer-receipt-2026-06.pdf", badge: "pdf", crumb: ["mitchell-v-sunrise", "2-evidence", "transfer-receipt-2026-06.pdf"],
+    label: "transfer-receipt-2026-06.pdf", badge: "pdf", crumb: ["mitchell-v-sunrise", "证据材料", "transfer-receipt-2026-06.pdf"],
     html: `<div class="pdf-wrap">
       <div class="pdf-chrome"><span>PDF · 第 1 / 1 页 · 100%</span><span>已提取 ✓ · 转账 ¥680,000.00</span></div>
       <div class="pdf-page">
@@ -103,7 +103,7 @@ created: 2026-07-15</pre>
     label: "evidence-review.ai", badge: "ai", crumb: ["mitchell-v-sunrise", "ai", "evidence-review.ai"],
     html: `<div class="md-doc">
       <h1>证据审查 <span class="stage active">草稿</span></h1>
-      <p class="dim" style="font:400 11px var(--mono)">由 AI 生成 · 7 月 28 日 10:47 · 来源：2-evidence/ 和 4-assets/ 中的 4 份文件</p>
+      <p class="dim" style="font:400 11px var(--mono)">由 AI 生成 · 7 月 28 日 10:47 · 来源：证据材料/ 和 财产线索/ 中的 4 份文件</p>
       <h2>诉请构成要件</h2>
       <table class="mtable">
         <tr><th>要件</th><th>证据</th><th>依据</th><th>证明力</th></tr>
@@ -146,5 +146,48 @@ created: 2026-07-15</pre>
         <div class="fine">本文档仅为 UI 演示内容，不构成实际法律意见。</div>
       </div>
     </div>`,
+  },
+  // case-analysis skill 产出（cases/<slug>/analysis/case-graph.json）。
+  // 演示数据：与 demo 案件 case.yaml 一致，渲染在 CaseGraph 关系图视图。
+  casegraph: {
+    label: "case-graph.json", badge: "json",
+    crumb: ["mitchell-v-sunrise", "analysis", "case-graph.json"],
+    pane: "casegraph",
+    graph: {
+      schema: 1,
+      case: "Mitchell 诉 Sunrise Realty 购房合同纠纷",
+      parties: [
+        { id: "P1", name: "Sarah Mitchell", role: "plaintiff", kind: "individual" },
+        { id: "P2", name: "Sunrise Realty Co.", role: "defendant", kind: "company" },
+      ],
+      claims: [
+        { id: "C1", type: "payment", description: "返还购房款", amount: 680000, legal_basis: "《民法典》第 577 条", party: "P1", against: "P2" },
+        { id: "C2", type: "payment", description: "支付违约金", amount: 50000, legal_basis: "《民法典》第 585 条", party: "P1", against: "P2" },
+      ],
+      relations: [
+        { id: "R1", from: "P1", to: "P2", type: "contract", description: "2025-11 签订购房合同", start: "2025-11-20", end: null },
+      ],
+      events: [
+        { id: "E1", date: "2025-11-20", title: "签订购房合同", parties: ["P1", "P2"] },
+        { id: "E2", date: "2026-06-14", title: "支付购房款 68 万", parties: ["P1"] },
+        { id: "E3", date: "2026-07-15", title: "发函催告交房", parties: ["P1"] },
+      ],
+      evidence: [
+        { id: "V1", name: "contract-2025-11.pdf", form: "document", proves: ["C1"] },
+        { id: "V2", name: "transfer-receipt-2026-06.pdf", form: "document", proves: ["C1"] },
+        { id: "V3", name: "demand-letter-0714.png", form: "document", proves: ["C2"] },
+      ],
+      issues: [
+        { id: "I1", title: "逾期交房是否构成根本违约", claims: ["C2"], summary: "原告主张解除合同返还房款，被告认为逾期属工期顺延" },
+      ],
+      limitation: [
+        { claim: "C1", period_years: 3, basis: "《民法典》第 188 条", start: "2026-07-01", expiry: "2029-07-01", interruptions: [], verdict: "in-time" },
+        { claim: "C2", period_years: 3, basis: "《民法典》第 188 条", start: "2026-07-01", expiry: "2029-07-01", interruptions: [], verdict: "in-time" },
+      ],
+      fees: [
+        { claim: "C1", case_type: "property", amount: 680000, fee: 10600, halved: false, breakdown: "1% × 680000 + 3800" },
+        { claim: "C2", case_type: "property", amount: 50000, fee: 1050, halved: false, breakdown: "2.5% × 50000 − 200" },
+      ],
+    },
   },
 };

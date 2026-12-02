@@ -377,6 +377,40 @@ def open_url(url):
     return {"ok": True}
 
 
+def open_case_graph(scope, relpath):
+    """Render a case-graph.json to a temp HTML and open it in the OS browser.
+
+    The in-window CaseGraph.vue draws the interactive view inside the app;
+    the browser tab gives the same graph the lawyer's full screen. The HTML
+    is rendered from the very JSON the window draws — one source, two
+    surfaces, no extra artifact committed to the repo.
+    """
+    import json
+    import tempfile
+
+    from agents.casegraph.render_graph import render_html
+
+    root = local_repo_path() / "cases" / scope
+    target = (root / relpath).resolve()
+    # Bridge input is untrusted JS — only the graph file, only inside
+    # cases/<scope>/.
+    if target.name != "case-graph.json" or not str(target).startswith(str(root) + os.sep):
+        return {"error": f"refusing to open: {relpath!r}"}
+    if not target.is_file():
+        return {"error": f"no such file: {relpath}"}
+    try:
+        doc = render_html(json.loads(target.read_text(encoding="utf-8")))
+    except Exception as exc:  # noqa: BLE001 — bad json / schema drift
+        return {"error": f"render failed: {exc}"}
+    out_dir = Path(tempfile.gettempdir()) / "law-work"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # One temp file per case folder — the slug comes from its path.
+    out = out_dir / f"{target.parent.name}-case-graph.html"
+    out.write_text(doc, encoding="utf-8")
+    webbrowser.open(out.as_uri())
+    return {"ok": True, "path": str(out)}
+
+
 # ── Memory store: the Memory tab's read side ────────────────────────────────
 #
 # The agent that fills this store lives in the agent service (agents/mem.py);
@@ -1379,6 +1413,9 @@ class Api:
 
     def open_url(self, url):
         return _guard(open_url, url)
+
+    def open_case_graph(self, scope, relpath):
+        return _guard(open_case_graph, scope, relpath)
 
     def tail_runtime_log(self, lines=300):
         """Return the last N lines of runtime.log for the in-app console."""

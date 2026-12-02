@@ -11,6 +11,7 @@ import UsagePanel from "./UsagePanel.vue";
 import PlanPanel from "./PlanPanel.vue";
 import SettingsPane from "./SettingsPane.vue";
 import LogViewer from "./LogViewer.vue";
+import CaseGraph from "./CaseGraph.vue";
 import KbUnitsPane from "./KbUnitsPane.vue";
 import KbGraphPane from "./KbGraphPane.vue";
 import IndexingPanel from "./IndexingPanel.vue";
@@ -167,6 +168,24 @@ const MD_EXTS = ["md", "ai"];
 const isAiDoc = computed(() => doc.value?.file?.ext === "ai");
 const isMarkdown = computed(() => MD_EXTS.includes(doc.value?.file?.ext));
 
+/* case-analysis 产出：cases/<slug>/analysis/case-graph.json 走图渲染而非文本编辑器 */
+const isCaseGraph = computed(() => {
+  const f = doc.value?.file;
+  return f && f.kind === "text" && String(f.path || "").endsWith("case-graph.json");
+});
+const caseGraphData = computed(() => {
+  if (!isCaseGraph.value) return null;
+  try { return JSON.parse(doc.value.file.content); }
+  catch { return null; } // malformed JSON → CaseGraph shows its empty state
+});
+
+/* 自包含 HTML 产物（如 case-graph.html）→ sandbox iframe 预览。
+   允许脚本执行（图表交互），禁止 same-origin 提权。 */
+const isHtmlDoc = computed(() => {
+  const f = doc.value?.file;
+  return f && f.kind === "text" && String(f.path || "").endsWith(".html");
+});
+
 /* ── Inline diff: when an external edit (agent, watcher) changes a file
    that's open in a tab, show a diff overlay instead of the editor. ── */
 const hasDiff = computed(() => {
@@ -307,6 +326,15 @@ const modKey = isMac ? "⌘" : "CTRL";
       <div v-else-if="doc.file.kind === 'image'" id="doc-area" class="img-area">
         <img :src="doc.file.url" :alt="doc.label" />
       </div>
+      <div v-else-if="isCaseGraph && caseGraphData" class="file-pane">
+        <CaseGraph :key="store.active" :graph="caseGraphData"
+                   :scope="doc.file.scope" :path="doc.file.path" />
+      </div>
+      <div v-else-if="isHtmlDoc" class="file-pane html-pane">
+        <iframe :key="store.active" :srcdoc="doc.file.content"
+                sandbox="allow-scripts" class="html-frame"
+                title="HTML 预览" />
+      </div>
       <div v-else-if="!hasDiff && editableText && (!isMarkdown || fileMode === 'edit')" class="file-pane">
         <TextEditor :key="store.active" :file="doc.file" />
       </div>
@@ -328,6 +356,8 @@ const modKey = isMac ? "⌘" : "CTRL";
     <ConvInspector v-else-if="doc.pane === 'conv-inspector'" />
     <UsagePanel v-else-if="doc.pane === 'usage'" />
     <PlanPanel v-else-if="doc.pane === 'plan'" />
+    <!-- mock doc backed by case-analysis data → relationship diagram -->
+    <CaseGraph v-else-if="doc.pane === 'casegraph'" :graph="doc.graph" />
     <LogViewer v-else-if="doc.pane === 'console'" />
     <KbUnitsPane v-else-if="doc.pane === 'kbrag'" />
     <KbGraphPane v-else-if="doc.pane === 'kbkg'" />
@@ -407,6 +437,10 @@ const modKey = isMac ? "⌘" : "CTRL";
 .save-state + .mode-seg { margin-left: 10px; }
 /* Host for absolutely-positioned panes (CodeMirror, pdf.js) */
 .file-pane { flex: 1; position: relative; min-height: 0; background: var(--bg-editor); }
+/* Self-contained HTML artifacts (case-graph.html etc.) fill the pane;
+   the iframe gets its own white canvas so light docs read right in dark UI */
+.html-pane { padding: 0; }
+.html-frame { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
 #doc-area { flex: 1; overflow-y: auto; background: var(--bg-editor); font-size: 12.5px; }
 /* Images centered on the editor canvas, never upscaled */
 .img-area { display: flex; align-items: flex-start; justify-content: center; padding: 28px; }
